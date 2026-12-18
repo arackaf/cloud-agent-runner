@@ -10,7 +10,8 @@
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "npx prettier --write \"src/**/*.{ts,tsx}\""
+    "format": "npx prettier --write \"src/**/*.{ts,tsx}\"",
+    "pg": "docker container run -e POSTGRES_USER=docker -e POSTGRES_PASSWORD=docker -p 5432:5432 -v ~/Documents/pg-data-cloud-agents:/var/lib/postgresql postgres:18.2-alpine3.23"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -23,10 +24,13 @@
     "@tanstack/react-router-devtools": "1.167.5",
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.170.1",
+    "@types/pg": "^8.23.1",
+    "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.94.0",
     "nitro": "3.0.260610-beta",
+    "pg": "^8.23.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "shadcn": "^4.24.1",
