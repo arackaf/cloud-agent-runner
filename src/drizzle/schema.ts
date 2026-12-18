@@ -1,4 +1,16 @@
-import { pgTable, text, jsonb, timestamp, bigint, boolean, integer, index, foreignKey, primaryKey, unique } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  jsonb,
+  timestamp,
+  bigint,
+  boolean,
+  integer,
+  index,
+  foreignKey,
+  primaryKey,
+  unique,
+} from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const account = pgTable(
@@ -20,7 +32,7 @@ export const account = pgTable(
       .notNull(),
     updatedAt: timestamp({ withTimezone: true }).notNull(),
   },
-  (table) => [
+  table => [
     foreignKey({
       columns: [table.userId],
       foreignColumns: [user.id],
@@ -48,7 +60,12 @@ export const chatMetadata = pgTable(
     key: text().notNull(),
     valueJson: jsonb("value_json").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.namespace, table.key], name: "chat_metadata_pkey" })],
+  table => [
+    primaryKey({
+      columns: [table.namespace, table.key],
+      name: "chat_metadata_pkey",
+    }),
+  ],
 );
 
 export const chatRuns = pgTable(
@@ -70,10 +87,22 @@ export const chatRuns = pgTable(
     subagentRunId: text("subagent_run_id"),
     name: text(),
   },
-  (table) => [
-    index("chat_runs_parent_started").using("btree", table.parentRunId.asc().nullsLast(), table.startedAt.asc().nullsLast()),
-    index("chat_runs_status_detached").using("btree", table.status.asc().nullsLast(), table.detachedSince.asc().nullsLast()),
-    index("chat_runs_thread_started").using("btree", table.threadId.asc().nullsLast(), table.startedAt.asc().nullsLast()),
+  table => [
+    index("chat_runs_parent_started").using(
+      "btree",
+      table.parentRunId.asc().nullsLast(),
+      table.startedAt.asc().nullsLast(),
+    ),
+    index("chat_runs_status_detached").using(
+      "btree",
+      table.status.asc().nullsLast(),
+      table.detachedSince.asc().nullsLast(),
+    ),
+    index("chat_runs_thread_started").using(
+      "btree",
+      table.threadId.asc().nullsLast(),
+      table.startedAt.asc().nullsLast(),
+    ),
   ],
 );
 
@@ -84,7 +113,7 @@ export const chatThreads = pgTable(
     messagesJson: jsonb("messages_json").notNull(),
     updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
-  (table) => [
+  table => [
     index("chat_threads_thread_id").using("btree", table.threadId.asc().nullsLast()),
     index("chat_threads_updated_at").using("btree", table.updatedAt.asc().nullsLast()),
   ],
@@ -104,7 +133,7 @@ export const session = pgTable(
     userAgent: text(),
     userId: text().notNull(),
   },
-  (table) => [
+  table => [
     foreignKey({
       columns: [table.userId],
       foreignColumns: [user.id],
@@ -130,7 +159,7 @@ export const user = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
   },
-  (table) => [unique("user_email_key").on(table.email)],
+  table => [unique("user_email_key").on(table.email)],
 );
 
 export const verification = pgTable(
@@ -147,5 +176,5 @@ export const verification = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
   },
-  (table) => [index("verification_identifier_idx").using("btree", table.identifier.asc().nullsLast())],
+  table => [index("verification_identifier_idx").using("btree", table.identifier.asc().nullsLast())],
 );

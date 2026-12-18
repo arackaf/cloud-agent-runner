@@ -60,7 +60,10 @@ async function executeAndMeasure<T>(name: string, fn: () => Promise<T>) {
   try {
     result = await fn();
   } catch (error: any) {
-    console.log({ msg: `Error in executeAndMeasure ${name}`, error: error.toString() });
+    console.log({
+      msg: `Error in executeAndMeasure ${name}`,
+      error: error.toString(),
+    });
     throw error;
   }
   const end = performance.now();
@@ -71,10 +74,12 @@ async function executeAndMeasure<T>(name: string, fn: () => Promise<T>) {
 }
 
 const csrfMiddleware = createCsrfMiddleware({
-  filter: (ctx) => ctx.handlerType === "serverFn",
+  filter: ctx => ctx.handlerType === "serverFn",
 });
 
-export const errorLoggingMiddleware = createMiddleware({ type: "request" }).server(async ({ next }) => {
+export const errorLoggingMiddleware = createMiddleware({
+  type: "request",
+}).server(async ({ next }) => {
   try {
     return await next();
   } catch (err) {
