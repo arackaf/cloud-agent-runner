@@ -6,14 +6,20 @@
   "observability": {
     "enabled": true,
     "issues": {
-      "enabled": true
+      "enabled": true,
     },
     "logs": {
-      "enabled": true
+      "enabled": true,
     },
     "traces": {
       "enabled": true,
-      "head_sampling_rate": 0.05
-    }
-  }
+      "head_sampling_rate": 0.05,
+    },
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "860a0c1a13b341c3b763eac540cd02e3",
+    },
+  ],
 }
