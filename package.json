@@ -13,10 +13,10 @@
     "format": "npx prettier --write \"src/**/*.{ts,tsx}\"",
     "pg": "docker container run -e POSTGRES_USER=docker -e POSTGRES_PASSWORD=docker -p 5432:5432 -v ~/Documents/pg-data-cloud-agents:/var/lib/postgresql postgres:18.2-alpine3.23",
     "deploy": "npm run build && wrangler deploy",
-    "db_push_local": "npx drizzle-kit push",
-    "db_pull_local": "npx drizzle-kit pull",
-    "drizzle_reset": "DRIZZLE_PROD=1 npx drizzle-kit pull",
-    "db_prod_prep": "DRIZZLE_PROD=1 npx drizzle-kit generate"
+    "db-push-local": "npx drizzle-kit push",
+    "db-pull-local": "npx drizzle-kit pull",
+    "drizzle-reset": "DRIZZLE_PROD=1 npx drizzle-kit pull",
+    "db-prod-prep": "DRIZZLE_PROD=1 npx drizzle-kit generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
