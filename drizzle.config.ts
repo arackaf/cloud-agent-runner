@@ -1,6 +1,8 @@
 import { defineConfig } from "drizzle-kit";
 
-const connectionString = process.env.POSTGRES!;
+const connectionStringProd = process.env.POSTGRES;
+const connectionStringLocal = process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
+const connectionString = process.env.DRIZZLE_PROD ? connectionStringProd : connectionStringLocal;
 
 export default defineConfig({
   dialect: "postgresql",
