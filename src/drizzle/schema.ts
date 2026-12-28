@@ -1,8 +1,8 @@
 import {
   pgTable,
   text,
-  jsonb,
   timestamp,
+  jsonb,
   bigint,
   boolean,
   integer,
@@ -60,12 +60,7 @@ export const chatMetadata = pgTable(
     key: text().notNull(),
     valueJson: jsonb("value_json").notNull(),
   },
-  table => [
-    primaryKey({
-      columns: [table.namespace, table.key],
-      name: "chat_metadata_pkey",
-    }),
-  ],
+  table => [primaryKey({ columns: [table.namespace, table.key], name: "chat_metadata_pkey" })],
 );
 
 export const chatRuns = pgTable(
