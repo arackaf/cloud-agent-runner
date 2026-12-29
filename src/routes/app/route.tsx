@@ -2,6 +2,8 @@ import { NavBar, NavBarButton, NavBarLink } from "#/components/NavBar";
 import { createAuthClient } from "#/lib/auth-client";
 import { getLoginStateQueryOptions } from "#/server-functions/login-state";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { LoaderCircle } from "lucide-react";
+import { Suspense } from "react";
 
 export const Route = createFileRoute("/app")({
   loader: async ({ context }) => {
@@ -34,7 +36,9 @@ function RouteComponent() {
         </NavBarButton>
       </NavBar>
       <main className="p-8">
-        <Outlet />
+        <Suspense fallback={<LoaderCircle className="mx-auto size-8 animate-spin" aria-label="Loading" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </>
   );

@@ -1,5 +1,5 @@
 CREATE TYPE api_key_type AS ENUM ('sandbox', 'harness', 'github', 'deployment-provider');
-CREATE TYPE harness_provider AS ENUM ('codex');
+CREATE TYPE harness_provider AS ENUM ('codex', 'anthropic');
 CREATE TYPE sandbox_provider AS ENUM (
   'vercel_token',
   'vercel_team_id',
@@ -13,6 +13,7 @@ CREATE TABLE setup_values (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id TEXT NOT NULL,
   api_key_type api_key_type NOT NULL,
+  name TEXT NULL,
   harness_provider harness_provider NULL,
   sandbox_provider sandbox_provider NULL,
   deployment_provider deployment_provider NULL,
