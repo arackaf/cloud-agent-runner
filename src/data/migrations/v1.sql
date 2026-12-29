@@ -54,3 +54,12 @@ CREATE TABLE cloudflare_bindings (
   CONSTRAINT cloudflare_bindings_github_repo_fkey
     FOREIGN KEY (github_repo) REFERENCES github_repositories (id) ON DELETE CASCADE
 );
+
+CREATE TABLE user_thread_info (
+  thread_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  name TEXT NULL,
+
+  CONSTRAINT user_thread_info_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
+);
