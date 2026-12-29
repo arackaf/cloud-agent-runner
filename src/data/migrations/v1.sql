@@ -1,35 +1,46 @@
 CREATE TYPE api_key_type AS ENUM ('sandbox', 'harness', 'github', 'deployment-provider');
 CREATE TYPE harness_provider AS ENUM ('codex', 'anthropic');
-CREATE TYPE sandbox_provider AS ENUM (
-  'vercel_token',
-  'vercel_team_id',
-  'vercel_project_id',
-  'railway_token',
-  'railway_environment_id'
-);
 CREATE TYPE deployment_provider AS ENUM ('cloudflare');
 
-CREATE TABLE setup_values (
+CREATE TABLE api_keys (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id TEXT NOT NULL,
   api_key_type api_key_type NOT NULL,
   name TEXT NULL,
   harness_provider harness_provider NULL,
-  sandbox_provider sandbox_provider NULL,
   deployment_provider deployment_provider NULL,
   value TEXT NOT NULL,
 
-  CONSTRAINT setup_values_user_id_fkey
+  CONSTRAINT api_keys_user_id_fkey
     FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE,
-  CONSTRAINT setup_values_harness_provider_check
+  CONSTRAINT api_keys_harness_provider_check
     CHECK ((api_key_type = 'harness') = (harness_provider IS NOT NULL)),
-  CONSTRAINT setup_values_sandbox_provider_check
-    CHECK ((api_key_type = 'sandbox') = (sandbox_provider IS NOT NULL)),
-  CONSTRAINT setup_values_deployment_provider_check
+  CONSTRAINT api_keys_deployment_provider_check
     CHECK ((api_key_type = 'deployment-provider') = (deployment_provider IS NOT NULL))
 );
 
-CREATE INDEX setup_values_user_id_idx ON setup_values (user_id);
+CREATE INDEX api_keys_user_id_idx ON api_keys (user_id);
+
+CREATE TABLE vercel_setup (
+  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  vercel_token TEXT NOT NULL,
+  vercel_team_id TEXT NOT NULL,
+  vercel_project_id TEXT NOT NULL,
+
+  CONSTRAINT vercel_setup_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
+);
+
+CREATE TABLE railway_setup (
+  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  railway_token TEXT NOT NULL,
+  railway_environment_id TEXT NOT NULL,
+
+  CONSTRAINT railway_setup_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
+);
 
 CREATE TABLE github_repositories (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

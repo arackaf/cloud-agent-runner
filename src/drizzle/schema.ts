@@ -17,13 +17,6 @@ import { sql } from "drizzle-orm";
 
 export const apiKeyType = pgEnum("api_key_type", ["sandbox", "harness", "github", "deployment-provider"]);
 export const harnessProvider = pgEnum("harness_provider", ["codex", "anthropic"]);
-export const sandboxProvider = pgEnum("sandbox_provider", [
-  "vercel_token",
-  "vercel_team_id",
-  "vercel_project_id",
-  "railway_token",
-  "railway_environment_id",
-]);
 export const deploymentProvider = pgEnum("deployment_provider", ["cloudflare"]);
 
 export const account = pgTable(
@@ -52,6 +45,35 @@ export const account = pgTable(
       name: "account_userId_fkey",
     }).onDelete("cascade"),
     index("account_userId_idx").using("btree", table.userId.asc().nullsLast()),
+  ],
+);
+
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    apiKeyType: apiKeyType("api_key_type").notNull(),
+    name: text(),
+    harnessProvider: harnessProvider("harness_provider"),
+    deploymentProvider: deploymentProvider("deployment_provider"),
+    value: text().notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "api_keys_user_id_fkey",
+    }).onDelete("cascade"),
+    index("api_keys_user_id_idx").using("btree", table.userId.asc().nullsLast()),
+    check(
+      "api_keys_deployment_provider_check",
+      sql`((api_key_type = 'deployment-provider'::api_key_type) = (deployment_provider IS NOT NULL))`,
+    ),
+    check(
+      "api_keys_harness_provider_check",
+      sql`((api_key_type = 'harness'::api_key_type) = (harness_provider IS NOT NULL))`,
+    ),
   ],
 );
 
@@ -168,6 +190,23 @@ export const githubRepositories = pgTable(
   ],
 );
 
+export const railwaySetup = pgTable(
+  "railway_setup",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    railwayToken: text("railway_token").notNull(),
+    railwayEnvironmentId: text("railway_environment_id").notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "railway_setup_user_id_fkey",
+    }).onDelete("cascade"),
+  ],
+);
+
 export const session = pgTable(
   "session",
   {
@@ -190,40 +229,6 @@ export const session = pgTable(
     }).onDelete("cascade"),
     index("session_userId_idx").using("btree", table.userId.asc().nullsLast()),
     unique("session_token_key").on(table.token),
-  ],
-);
-
-export const setupValues = pgTable(
-  "setup_values",
-  {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    userId: text("user_id").notNull(),
-    apiKeyType: apiKeyType("api_key_type").notNull(),
-    name: text(),
-    harnessProvider: harnessProvider("harness_provider"),
-    sandboxProvider: sandboxProvider("sandbox_provider"),
-    deploymentProvider: deploymentProvider("deployment_provider"),
-    value: text().notNull(),
-  },
-  table => [
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [user.id],
-      name: "setup_values_user_id_fkey",
-    }).onDelete("cascade"),
-    index("setup_values_user_id_idx").using("btree", table.userId.asc().nullsLast()),
-    check(
-      "setup_values_deployment_provider_check",
-      sql`((api_key_type = 'deployment-provider'::api_key_type) = (deployment_provider IS NOT NULL))`,
-    ),
-    check(
-      "setup_values_harness_provider_check",
-      sql`((api_key_type = 'harness'::api_key_type) = (harness_provider IS NOT NULL))`,
-    ),
-    check(
-      "setup_values_sandbox_provider_check",
-      sql`((api_key_type = 'sandbox'::api_key_type) = (sandbox_provider IS NOT NULL))`,
-    ),
   ],
 );
 
@@ -257,6 +262,24 @@ export const userThreadInfo = pgTable(
       columns: [table.userId],
       foreignColumns: [user.id],
       name: "user_thread_info_user_id_fkey",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const vercelSetup = pgTable(
+  "vercel_setup",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    vercelToken: text("vercel_token").notNull(),
+    vercelTeamId: text("vercel_team_id").notNull(),
+    vercelProjectId: text("vercel_project_id").notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "vercel_setup_user_id_fkey",
     }).onDelete("cascade"),
   ],
 );

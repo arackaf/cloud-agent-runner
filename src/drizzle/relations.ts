@@ -10,6 +10,7 @@ export const relations = defineRelations(schema, r => ({
   },
   user: {
     accounts: r.many.account(),
+    apiKeys: r.many.apiKeys(),
     githubRepositoriesViaCloudflareBindings: r.many.githubRepositories({
       alias: "githubRepositories_id_user_id_via_cloudflareBindings",
     }),
@@ -17,9 +18,16 @@ export const relations = defineRelations(schema, r => ({
     githubRepositoriesUserId: r.many.githubRepositories({
       alias: "githubRepositories_userId_user_id",
     }),
+    railwaySetups: r.many.railwaySetup(),
     sessions: r.many.session(),
-    setupValues: r.many.setupValues(),
     userThreadInfos: r.many.userThreadInfo(),
+    vercelSetups: r.many.vercelSetup(),
+  },
+  apiKeys: {
+    user: r.one.user({
+      from: r.apiKeys.userId,
+      to: r.user.id,
+    }),
   },
   githubRepositories: {
     users: r.many.user({
@@ -44,21 +52,27 @@ export const relations = defineRelations(schema, r => ({
       to: r.user.id,
     }),
   },
+  railwaySetup: {
+    user: r.one.user({
+      from: r.railwaySetup.userId,
+      to: r.user.id,
+    }),
+  },
   session: {
     user: r.one.user({
       from: r.session.userId,
       to: r.user.id,
     }),
   },
-  setupValues: {
-    user: r.one.user({
-      from: r.setupValues.userId,
-      to: r.user.id,
-    }),
-  },
   userThreadInfo: {
     user: r.one.user({
       from: r.userThreadInfo.userId,
+      to: r.user.id,
+    }),
+  },
+  vercelSetup: {
+    user: r.one.user({
+      from: r.vercelSetup.userId,
       to: r.user.id,
     }),
   },
