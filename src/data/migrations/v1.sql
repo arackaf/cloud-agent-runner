@@ -24,6 +24,7 @@ CREATE INDEX api_keys_user_id_idx ON api_keys (user_id);
 CREATE TABLE vercel_setup (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id TEXT NOT NULL,
+  name TEXT NULL,
   vercel_token TEXT NOT NULL,
   vercel_team_id TEXT NOT NULL,
   vercel_project_id TEXT NOT NULL,
@@ -35,6 +36,7 @@ CREATE TABLE vercel_setup (
 CREATE TABLE railway_setup (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id TEXT NOT NULL,
+  name TEXT NULL,
   railway_token TEXT NOT NULL,
   railway_environment_id TEXT NOT NULL,
 

@@ -25,7 +25,9 @@ const RouteComponent: FC = () => {
         isSetUp={Boolean(setup.gitHubToken)}
       >
         <SetupValuesForm
-          fields={[{ label: "GitHub token", key: { apiKeyType: "github" }, isSaved: Boolean(setup.gitHubToken) }]}
+          isSaved={Boolean(setup.gitHubToken)}
+          fields={[{ name: "value", label: "GitHub token" }]}
+          toInput={({ value }) => ({ kind: "github", value })}
         />
       </SetupSection>
 
@@ -36,20 +38,16 @@ const RouteComponent: FC = () => {
       >
         <ProviderGroup title="Anthropic" isSetUp={hasAnthropic}>
           <SetupValuesForm
-            fields={[
-              {
-                label: "Anthropic API key",
-                key: { apiKeyType: "harness", harnessProvider: "anthropic" },
-                isSaved: hasAnthropic,
-              },
-            ]}
+            isSaved={hasAnthropic}
+            fields={[{ name: "value", label: "Anthropic API key" }]}
+            toInput={({ value }) => ({ kind: "harness", harnessProvider: "anthropic", value })}
           />
         </ProviderGroup>
         <ProviderGroup title="Codex" isSetUp={hasCodex}>
           <SetupValuesForm
-            fields={[
-              { label: "Codex API key", key: { apiKeyType: "harness", harnessProvider: "codex" }, isSaved: hasCodex },
-            ]}
+            isSaved={hasCodex}
+            fields={[{ name: "value", label: "Codex API key" }]}
+            toInput={({ value }) => ({ kind: "harness", harnessProvider: "codex", value })}
           />
         </ProviderGroup>
       </SetupSection>
@@ -61,25 +59,18 @@ const RouteComponent: FC = () => {
       >
         <ProviderGroup title="Vercel" isSetUp={setup.vercelComplete}>
           <SetupValuesForm
+            isSaved={setup.vercelComplete}
             fields={[
-              {
-                label: "Vercel token",
-                key: { apiKeyType: "sandbox", sandboxProvider: "vercel_token" },
-                isSaved: Boolean(setup.vercelToken),
-              },
-              {
-                label: "Vercel team ID",
-                key: { apiKeyType: "sandbox", sandboxProvider: "vercel_team_id" },
-                isSaved: Boolean(setup.vercelTeamId),
-                secret: false,
-              },
-              {
-                label: "Vercel project ID",
-                key: { apiKeyType: "sandbox", sandboxProvider: "vercel_project_id" },
-                isSaved: Boolean(setup.vercelProjectId),
-                secret: false,
-              },
+              { name: "vercelToken", label: "Vercel token" },
+              { name: "vercelTeamId", label: "Vercel team ID", secret: false },
+              { name: "vercelProjectId", label: "Vercel project ID", secret: false },
             ]}
+            toInput={({ vercelToken, vercelTeamId, vercelProjectId }) => ({
+              kind: "vercel",
+              vercelToken,
+              vercelTeamId,
+              vercelProjectId,
+            })}
           />
         </ProviderGroup>
         <div className="flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
@@ -87,19 +78,16 @@ const RouteComponent: FC = () => {
         </div>
         <ProviderGroup title="Railway" isSetUp={setup.railwayComplete}>
           <SetupValuesForm
+            isSaved={setup.railwayComplete}
             fields={[
-              {
-                label: "Railway token",
-                key: { apiKeyType: "sandbox", sandboxProvider: "railway_token" },
-                isSaved: Boolean(setup.railwayToken),
-              },
-              {
-                label: "Railway environment ID",
-                key: { apiKeyType: "sandbox", sandboxProvider: "railway_environment_id" },
-                isSaved: Boolean(setup.railwayEnvironmentId),
-                secret: false,
-              },
+              { name: "railwayToken", label: "Railway token" },
+              { name: "railwayEnvironmentId", label: "Railway environment ID", secret: false },
             ]}
+            toInput={({ railwayToken, railwayEnvironmentId }) => ({
+              kind: "railway",
+              railwayToken,
+              railwayEnvironmentId,
+            })}
           />
         </ProviderGroup>
       </SetupSection>

@@ -1,7 +1,7 @@
 import { NavBar, NavBarButton } from "#/components/NavBar";
 import { createAuthClient } from "#/lib/auth-client";
 import { getLoginStateQueryOptions } from "#/server-functions/login-state-query-options";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {

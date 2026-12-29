@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { getSetupValues, saveSetupValues, type SetupValueInput } from "../data/setup-values";
-import { harnessProvider, sandboxProvider } from "../drizzle/schema";
+import { harnessProvider } from "../drizzle/schema";
 import { requireUserId } from "#/lib/server-auth";
 
 export const getSetupValuesServerFn = createServerFn({ method: "GET" }).handler(async ({ context }) => {
@@ -10,32 +10,44 @@ export const getSetupValuesServerFn = createServerFn({ method: "GET" }).handler(
   return getSetupValues(context.db, userId);
 });
 
-// Rebuilds each input from known fields only, so a client can't set other columns (e.g. userId)
-function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
-  const value = typeof input?.value === "string" ? input.value.trim() : "";
-  if (!value) {
-    throw new Error("A value is required");
+function requireText(value: unknown): string {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text) {
+    throw new Error("All values are required");
   }
+  return text;
+}
 
-  if (input.apiKeyType === "github") {
-    return { apiKeyType: "github", value };
+// Rebuilds the input from known fields only, so a client can't set other columns (e.g. userId)
+function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
+  switch (input?.kind) {
+    case "github":
+      return { kind: "github", value: requireText(input.value) };
+    case "harness":
+      if (!harnessProvider.enumValues.includes(input.harnessProvider)) {
+        throw new Error("Unknown harness provider");
+      }
+      return { kind: "harness", harnessProvider: input.harnessProvider, value: requireText(input.value) };
+    case "vercel":
+      return {
+        kind: "vercel",
+        vercelToken: requireText(input.vercelToken),
+        vercelTeamId: requireText(input.vercelTeamId),
+        vercelProjectId: requireText(input.vercelProjectId),
+      };
+    case "railway":
+      return {
+        kind: "railway",
+        railwayToken: requireText(input.railwayToken),
+        railwayEnvironmentId: requireText(input.railwayEnvironmentId),
+      };
+    default:
+      throw new Error("Unknown setup value");
   }
-  if (input.apiKeyType === "harness" && harnessProvider.enumValues.includes(input.harnessProvider)) {
-    return { apiKeyType: "harness", harnessProvider: input.harnessProvider, value };
-  }
-  if (input.apiKeyType === "sandbox" && sandboxProvider.enumValues.includes(input.sandboxProvider)) {
-    return { apiKeyType: "sandbox", sandboxProvider: input.sandboxProvider, value };
-  }
-  throw new Error("Unknown setup value");
 }
 
 export const saveSetupValuesServerFn = createServerFn({ method: "POST" })
-  .validator((inputs: SetupValueInput[]) => {
-    if (!Array.isArray(inputs) || inputs.length === 0) {
-      throw new Error("At least one value is required");
-    }
-    return inputs.map(parseSetupValueInput);
-  })
+  .validator(parseSetupValueInput)
   .handler(async ({ context, data }) => {
     const userId = requireUserId(context);
 

@@ -1,31 +1,25 @@
 import { useMemo } from "react";
 
-import type { setupValues } from "#/drizzle/schema";
-
-type SetupValue = typeof setupValues.$inferSelect;
-type SandboxProvider = NonNullable<SetupValue["sandboxProvider"]>;
+import type { SetupValues } from "#/data/setup-values";
 
 export type HarnessValue = {
-  provider: NonNullable<SetupValue["harnessProvider"]>;
+  provider: NonNullable<SetupValues["apiKeys"][number]["harnessProvider"]>;
   value: string;
 };
 
-export function useSetupValues(values: SetupValue[]) {
+export function useSetupValues({ apiKeys, vercel, railway }: SetupValues) {
   return useMemo(() => {
-    const sandboxValue = (provider: SandboxProvider) =>
-      values.find(v => v.apiKeyType === "sandbox" && v.sandboxProvider === provider)?.value ?? null;
-
-    const gitHubToken = values.find(v => v.apiKeyType === "github")?.value ?? null;
+    const gitHubToken = apiKeys.find(v => v.apiKeyType === "github")?.value ?? null;
     const cloudflareToken =
-      values.find(v => v.apiKeyType === "deployment-provider" && v.deploymentProvider === "cloudflare")?.value ?? null;
+      apiKeys.find(v => v.apiKeyType === "deployment-provider" && v.deploymentProvider === "cloudflare")?.value ?? null;
 
-    const vercelToken = sandboxValue("vercel_token");
-    const vercelTeamId = sandboxValue("vercel_team_id");
-    const vercelProjectId = sandboxValue("vercel_project_id");
-    const railwayToken = sandboxValue("railway_token");
-    const railwayEnvironmentId = sandboxValue("railway_environment_id");
+    const vercelToken = vercel?.vercelToken ?? null;
+    const vercelTeamId = vercel?.vercelTeamId ?? null;
+    const vercelProjectId = vercel?.vercelProjectId ?? null;
+    const railwayToken = railway?.railwayToken ?? null;
+    const railwayEnvironmentId = railway?.railwayEnvironmentId ?? null;
 
-    const harnessProviders = values.flatMap<HarnessValue>(v =>
+    const harnessProviders = apiKeys.flatMap<HarnessValue>(v =>
       v.apiKeyType === "harness" && v.harnessProvider ? [{ provider: v.harnessProvider, value: v.value }] : [],
     );
 
@@ -46,5 +40,5 @@ export function useSetupValues(values: SetupValue[]) {
       railwayComplete,
       setupComplete,
     };
-  }, [values]);
+  }, [apiKeys, vercel, railway]);
 }
