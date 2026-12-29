@@ -1,4 +1,5 @@
 import { NavBar, NavBarButton, NavBarLink } from "#/components/NavBar";
+import { createAuthClient } from "#/lib/auth-client";
 import { getLoginStateQueryOptions } from "#/server-functions/login-state";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
@@ -17,12 +18,18 @@ export const Route = createFileRoute("/app")({
 });
 
 function RouteComponent() {
+  const logout = async () => {
+    const authClient = createAuthClient();
+    await authClient.signOut();
+    window.location.reload();
+  };
+
   return (
     <>
       <NavBar>
         <NavBarLink to="/app/dashboard">Dashboard</NavBarLink>
         <NavBarLink to="/app/setup">Account Setup</NavBarLink>
-        <NavBarButton alignRight onClick={() => {}}>
+        <NavBarButton className="cursor-pointer" alignRight onClick={logout}>
           Logout
         </NavBarButton>
       </NavBar>

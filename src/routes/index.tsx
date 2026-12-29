@@ -24,7 +24,9 @@ function Home() {
   return (
     <>
       <NavBar>
-        <NavBarButton onClick={login}>Login</NavBarButton>
+        <NavBarButton className="cursor-pointer" onClick={login}>
+          Login
+        </NavBarButton>
       </NavBar>
       <main className="flex flex-col items-center gap-4 px-4 py-32 text-center">
         <h1 className="text-5xl font-bold tracking-tight">Cloud Runner</h1>
