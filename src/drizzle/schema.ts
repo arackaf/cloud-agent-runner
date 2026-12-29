@@ -16,7 +16,7 @@ import {
 import { sql } from "drizzle-orm";
 
 export const apiKeyType = pgEnum("api_key_type", ["sandbox", "harness", "github", "deployment-provider"]);
-export const harnessProvider = pgEnum("harness_provider", ["codex"]);
+export const harnessProvider = pgEnum("harness_provider", ["codex", "anthropic"]);
 export const sandboxProvider = pgEnum("sandbox_provider", [
   "vercel_token",
   "vercel_team_id",
@@ -199,6 +199,7 @@ export const setupValues = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull(),
     apiKeyType: apiKeyType("api_key_type").notNull(),
+    name: text(),
     harnessProvider: harnessProvider("harness_provider"),
     sandboxProvider: sandboxProvider("sandbox_provider"),
     deploymentProvider: deploymentProvider("deployment_provider"),
