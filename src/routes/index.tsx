@@ -1,5 +1,4 @@
-import { GoogleIcon } from "#/components/icons/Google";
-import { Button } from "#/components/ui/button";
+import { NavBar, NavBarButton } from "#/components/NavBar";
 import { createAuthClient } from "#/lib/auth-client";
 import { getLoginStateQueryOptions } from "#/server-functions/login-state-query-options";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -12,34 +11,31 @@ export const Route = createFileRoute("/")({
     if (loggedIn) {
       throw redirect({ to: "/app" });
     }
-
-    return {
-      loggedIn,
-    };
   },
   component: Home,
 });
 
-function Home() {
-  const { loggedIn } = Route.useLoaderData();
+function login() {
+  const authClient = createAuthClient();
+  authClient.signIn.social({ provider: "google" });
+}
 
+function Home() {
   return (
-    <div className="p-8">
-      <div>Public Page</div>
-      <div className="flex flex-wrap items-center gap-3 pt-2">
-        {!loggedIn ? (
-          <Button
-            type="button"
-            variant="default"
-            onClick={() => {
-              const authClient = createAuthClient();
-              authClient.signIn.social({ provider: "google" });
-            }}
-          >
-            <GoogleIcon className="w-4! h-4!" fill="white" /> Login with Google
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    <>
+      <NavBar>
+        <NavBarButton onClick={login}>Login</NavBarButton>
+      </NavBar>
+      <main className="flex flex-col items-center gap-4 px-4 py-32 text-center">
+        <h1 className="text-5xl font-bold tracking-tight">Cloud Runner</h1>
+        <p className="text-sm text-muted-foreground sm:text-lg">
+          Lorem ipsum dolor sit amet, consectetur
+          <br />
+          adipiscing elit, sed do eiusmod tempor
+          <br />
+          incididunt ut labore et dolore magna aliqua.
+        </p>
+      </main>
+    </>
   );
 }

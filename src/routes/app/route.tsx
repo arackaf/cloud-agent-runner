@@ -1,5 +1,6 @@
+import { NavBar, NavBarButton, NavBarLink } from "#/components/NavBar";
 import { getLoginStateQueryOptions } from "#/server-functions/login-state";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app")({
   loader: async ({ context }) => {
@@ -16,5 +17,16 @@ export const Route = createFileRoute("/app")({
 });
 
 function RouteComponent() {
-  return <div>Hello "/app"!</div>;
+  return (
+    <>
+      <NavBar>
+        <NavBarLink to="/app/dashboard">Dashboard</NavBarLink>
+        <NavBarLink to="/app/setup">Account Setup</NavBarLink>
+        <NavBarButton onClick={() => {}}>Logout</NavBarButton>
+      </NavBar>
+      <main className="p-8">
+        <Outlet />
+      </main>
+    </>
+  );
 }
