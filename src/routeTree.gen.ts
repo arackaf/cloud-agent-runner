@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
+import { Route as UiTestRouteImport } from './routes/ui-test'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UiTestRoute = UiTestRouteImport.update({
+  id: '/ui-test',
+  path: '/ui-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -50,6 +56,7 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/setup': typeof AppSetupRoute
   '/app': typeof AppIndexRoute
@@ -66,6 +74,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
@@ -74,13 +83,21 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/app' | '/app/dashboard' | '/app/setup' | '/app/' | '/api/auth/$'
+    | '/'
+    | '/app'
+    | '/ui-test'
+    | '/app/dashboard'
+    | '/app/setup'
+    | '/app/'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app/dashboard' | '/app/setup' | '/app' | '/api/auth/$'
+  to:
+    '/' | '/ui-test' | '/app/dashboard' | '/app/setup' | '/app' | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/app'
+    | '/ui-test'
     | '/app/dashboard'
     | '/app/setup'
     | '/app/'
@@ -90,6 +107,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  UiTestRoute: typeof UiTestRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -107,6 +125,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ui-test': {
+      id: '/ui-test'
+      path: '/ui-test'
+      fullPath: '/ui-test'
+      preLoaderRoute: typeof UiTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -159,6 +184,7 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  UiTestRoute: UiTestRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
