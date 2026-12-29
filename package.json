@@ -10,7 +10,7 @@
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "npm run build && wrangler dev",
-    "format": "npx prettier --write \"src/**/*.{ts,tsx}\"",
+    "format": "npx prettier --write \"src/**/*.{ts,tsx}\" \"!src/routeTree.gen.ts\"",
     "format-drizzle": "npx prettier --write \"src/drizzle/**/*.{ts,tsx}\"",
     "pg": "docker container run -e POSTGRES_USER=docker -e POSTGRES_PASSWORD=docker -p 5432:5432 -v ~/Documents/pg-data-cloud-agents:/var/lib/postgresql postgres:18.2-alpine3.23",
     "deploy": "npm run build && wrangler deploy",
