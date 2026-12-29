@@ -1,17 +1,30 @@
 import {
   pgTable,
+  pgEnum,
   text,
-  timestamp,
+  integer,
   jsonb,
+  timestamp,
   bigint,
   boolean,
-  integer,
   index,
   foreignKey,
   primaryKey,
   unique,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+export const apiKeyType = pgEnum("api_key_type", ["sandbox", "harness", "github", "deployment-provider"]);
+export const harnessProvider = pgEnum("harness_provider", ["codex"]);
+export const sandboxProvider = pgEnum("sandbox_provider", [
+  "vercel_token",
+  "vercel_team_id",
+  "vercel_project_id",
+  "railway_token",
+  "railway_environment_id",
+]);
+export const deploymentProvider = pgEnum("deployment_provider", ["cloudflare"]);
 
 export const account = pgTable(
   "account",
@@ -114,6 +127,47 @@ export const chatThreads = pgTable(
   ],
 );
 
+export const cloudflareBindings = pgTable(
+  "cloudflare_bindings",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    githubRepo: integer("github_repo").notNull(),
+    workerId: text("worker_id").notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.githubRepo],
+      foreignColumns: [githubRepositories.id],
+      name: "cloudflare_bindings_github_repo_fkey",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "cloudflare_bindings_user_id_fkey",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const githubRepositories = pgTable(
+  "github_repositories",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    owner: text().notNull(),
+    name: text().notNull(),
+    url: text().notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "github_repositories_user_id_fkey",
+    }).onDelete("cascade"),
+    unique("github_repositories_user_id_owner_name_key").on(table.userId, table.owner, table.name),
+  ],
+);
+
 export const session = pgTable(
   "session",
   {
@@ -139,6 +193,39 @@ export const session = pgTable(
   ],
 );
 
+export const setupValues = pgTable(
+  "setup_values",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull(),
+    apiKeyType: apiKeyType("api_key_type").notNull(),
+    harnessProvider: harnessProvider("harness_provider"),
+    sandboxProvider: sandboxProvider("sandbox_provider"),
+    deploymentProvider: deploymentProvider("deployment_provider"),
+    value: text().notNull(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "setup_values_user_id_fkey",
+    }).onDelete("cascade"),
+    index("setup_values_user_id_idx").using("btree", table.userId.asc().nullsLast()),
+    check(
+      "setup_values_deployment_provider_check",
+      sql`((api_key_type = 'deployment-provider'::api_key_type) = (deployment_provider IS NOT NULL))`,
+    ),
+    check(
+      "setup_values_harness_provider_check",
+      sql`((api_key_type = 'harness'::api_key_type) = (harness_provider IS NOT NULL))`,
+    ),
+    check(
+      "setup_values_sandbox_provider_check",
+      sql`((api_key_type = 'sandbox'::api_key_type) = (sandbox_provider IS NOT NULL))`,
+    ),
+  ],
+);
+
 export const user = pgTable(
   "user",
   {
@@ -155,6 +242,22 @@ export const user = pgTable(
       .notNull(),
   },
   table => [unique("user_email_key").on(table.email)],
+);
+
+export const userThreadInfo = pgTable(
+  "user_thread_info",
+  {
+    threadId: text("thread_id").primaryKey(),
+    userId: text("user_id").notNull(),
+    name: text(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: "user_thread_info_user_id_fkey",
+    }).onDelete("cascade"),
+  ],
 );
 
 export const verification = pgTable(
