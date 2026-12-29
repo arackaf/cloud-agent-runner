@@ -32,6 +32,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (loggedIn) {
+      userId = session.user.id;
       currentUser = {
         id: session.user.id,
         name: session.user.name,
