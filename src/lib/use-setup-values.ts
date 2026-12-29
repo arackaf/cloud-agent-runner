@@ -42,6 +42,8 @@ export function useSetupValues(values: SetupValue[]) {
       railwayToken,
       railwayEnvironmentId,
       harnessProviders,
+      vercelComplete,
+      railwayComplete,
       setupComplete,
     };
   }, [values]);

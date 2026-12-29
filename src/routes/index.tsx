@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
     const { loggedIn } = await queryClient.query(getLoginStateQueryOptions());
 
     if (loggedIn) {
-      throw redirect({ to: "/app" });
+      // throw redirect({ to: "/app" });
     }
   },
   component: Home,
