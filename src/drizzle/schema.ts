@@ -195,6 +195,7 @@ export const railwaySetup = pgTable(
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull(),
+    name: text(),
     railwayToken: text("railway_token").notNull(),
     railwayEnvironmentId: text("railway_environment_id").notNull(),
   },
@@ -271,6 +272,7 @@ export const vercelSetup = pgTable(
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull(),
+    name: text(),
     vercelToken: text("vercel_token").notNull(),
     vercelTeamId: text("vercel_team_id").notNull(),
     vercelProjectId: text("vercel_project_id").notNull(),
