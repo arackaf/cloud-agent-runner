@@ -22,7 +22,9 @@ function RouteComponent() {
       <NavBar>
         <NavBarLink to="/app/dashboard">Dashboard</NavBarLink>
         <NavBarLink to="/app/setup">Account Setup</NavBarLink>
-        <NavBarButton onClick={() => {}}>Logout</NavBarButton>
+        <NavBarButton alignRight onClick={() => {}}>
+          Logout
+        </NavBarButton>
       </NavBar>
       <main className="p-8">
         <Outlet />

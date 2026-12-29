@@ -12,8 +12,8 @@ import {
 export const NavBar: FC<PropsWithChildren> = ({ children }) => {
   return (
     <header className="border-b px-4 py-2">
-      <NavigationMenu>
-        <NavigationMenuList className="gap-1">{children}</NavigationMenuList>
+      <NavigationMenu className="max-w-none">
+        <NavigationMenuList className="justify-start gap-1">{children}</NavigationMenuList>
       </NavigationMenu>
     </header>
   );
@@ -29,9 +29,12 @@ export const NavBarLink: FC<PropsWithChildren<{ to: LinkProps["to"] }>> = ({ to,
   );
 };
 
-export const NavBarButton: FC<ComponentProps<typeof Button>> = props => {
+export const NavBarButton: FC<ComponentProps<typeof Button> & { alignRight?: boolean }> = ({
+  alignRight,
+  ...props
+}) => {
   return (
-    <NavigationMenuItem>
+    <NavigationMenuItem className={alignRight ? "ml-auto" : undefined}>
       <Button type="button" variant="ghost" {...props} />
     </NavigationMenuItem>
   );
