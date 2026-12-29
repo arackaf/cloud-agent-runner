@@ -43,7 +43,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <div className="mx-auto w-full max-w-(--page-max-width)">{children}</div>
         <TanStackDevtools
           config={{
             position: "bottom-right",
