@@ -1,7 +1,7 @@
 import { useSetupValues } from "#/lib/use-setup-values";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/dashboard")({
   loader: ({ context }) => {
@@ -18,9 +18,16 @@ function RouteComponent() {
   const { setupComplete } = useSetupValues(data);
 
   return (
-    <>
+    <div className="flex max-w-md flex-col gap-8">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <p>{setupComplete ? "Setup complete" : "Setup incomplete"}</p>
-    </>
+      {!setupComplete && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-muted-foreground">One or more setup values are missing.</p>
+          <Link to="/app/setup" className="text-blue-500 underline">
+            Finish setting up your account
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
