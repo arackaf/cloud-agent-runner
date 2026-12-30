@@ -18,6 +18,20 @@ function requireText(value: unknown): string {
   return text;
 }
 
+function optionalText(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
+function optionalId(value: unknown): number | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (typeof value !== "number" || !Number.isInteger(value)) {
+    throw new Error("Invalid id");
+  }
+  return value;
+}
+
 // Rebuilds the input from known fields only, so a client can't set other columns (e.g. userId)
 function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
   switch (input?.kind) {
@@ -31,6 +45,8 @@ function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
     case "vercel":
       return {
         kind: "vercel",
+        id: optionalId(input.id),
+        name: optionalText(input.name),
         vercelToken: requireText(input.vercelToken),
         vercelTeamId: requireText(input.vercelTeamId),
         vercelProjectId: requireText(input.vercelProjectId),
@@ -38,6 +54,8 @@ function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
     case "railway":
       return {
         kind: "railway",
+        id: optionalId(input.id),
+        name: optionalText(input.name),
         railwayToken: requireText(input.railwayToken),
         railwayEnvironmentId: requireText(input.railwayEnvironmentId),
       };

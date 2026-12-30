@@ -60,13 +60,17 @@ const RouteComponent: FC = () => {
         <ProviderGroup title="Vercel" isSetUp={setup.vercelComplete}>
           <SetupValuesForm
             isSaved={setup.vercelComplete}
+            savedValues={{ name: data.vercel?.name ?? "" }}
             fields={[
+              { name: "name", label: "Name", secret: false, optional: true },
               { name: "vercelToken", label: "Vercel token" },
               { name: "vercelTeamId", label: "Vercel team ID", secret: false },
               { name: "vercelProjectId", label: "Vercel project ID", secret: false },
             ]}
-            toInput={({ vercelToken, vercelTeamId, vercelProjectId }) => ({
+            toInput={({ name, vercelToken, vercelTeamId, vercelProjectId }) => ({
               kind: "vercel",
+              id: data.vercel?.id ?? null,
+              name,
               vercelToken,
               vercelTeamId,
               vercelProjectId,
@@ -79,12 +83,16 @@ const RouteComponent: FC = () => {
         <ProviderGroup title="Railway" isSetUp={setup.railwayComplete}>
           <SetupValuesForm
             isSaved={setup.railwayComplete}
+            savedValues={{ name: data.railway?.name ?? "" }}
             fields={[
+              { name: "name", label: "Name", secret: false, optional: true },
               { name: "railwayToken", label: "Railway token" },
               { name: "railwayEnvironmentId", label: "Railway environment ID", secret: false },
             ]}
-            toInput={({ railwayToken, railwayEnvironmentId }) => ({
+            toInput={({ name, railwayToken, railwayEnvironmentId }) => ({
               kind: "railway",
+              id: data.railway?.id ?? null,
+              name,
               railwayToken,
               railwayEnvironmentId,
             })}

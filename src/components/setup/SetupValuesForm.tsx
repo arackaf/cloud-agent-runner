@@ -8,7 +8,8 @@ import { Label } from "#/components/ui/label";
 import type { SetupValueInput } from "#/data/setup-values";
 import { getSetupValuesQueryOptions, saveSetupValuesServerFn } from "#/server-functions/setup-values";
 
-const emptyDrafts = {
+const emptyValues = {
+  name: "",
   value: "",
   vercelToken: "",
   vercelTeamId: "",
@@ -17,59 +18,66 @@ const emptyDrafts = {
   railwayEnvironmentId: "",
 };
 
-type Drafts = typeof emptyDrafts;
+type FormValues = typeof emptyValues;
 
 type SetupField = {
-  name: keyof Drafts;
+  name: keyof FormValues;
   label: string;
   /** Masks the input. Defaults to true. */
   secret?: boolean;
+  /** Can be left blank. Defaults to false. */
+  optional?: boolean;
 };
 
 type SetupValuesFormProps = {
   fields: SetupField[];
   isSaved: boolean;
+  /** Prefills fields that are safe to show. Don't pass secrets. */
+  savedValues?: Partial<FormValues>;
   /** Builds the single input that saves every field together. */
-  toInput: (values: Drafts) => SetupValueInput;
+  toInput: (values: FormValues) => SetupValueInput;
 };
 
-/** Saves its fields as one unit, so all are required. Saved values are never shown. */
-export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, toInput }) => {
+/** Saves its fields as one unit, so all are required unless marked optional. */
+export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, savedValues, toInput }) => {
   const id = useId();
   const queryClient = useQueryClient();
-  const [drafts, setDrafts] = useState(emptyDrafts);
+  const [drafts, setDrafts] = useState<Partial<FormValues>>({});
+  const values: FormValues = { ...emptyValues, ...savedValues, ...drafts };
 
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (data: SetupValueInput) => saveSetupValuesServerFn({ data }),
-    onSuccess: () => {
-      setDrafts(emptyDrafts);
-      return queryClient.invalidateQueries({ queryKey: getSetupValuesQueryOptions().queryKey });
+    onSuccess: async () => {
+      // Refetch first, so the form has the saved row's id and values before it can be submitted again
+      await queryClient.invalidateQueries({ queryKey: getSetupValuesQueryOptions().queryKey });
+      setDrafts({});
     },
   });
 
-  const canSave = fields.every(({ name }) => drafts[name].trim());
+  const canSave = fields.every(({ name, optional }) => optional || values[name].trim());
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSave && !isPending) {
-      mutate(toInput(drafts));
+      mutate(toInput(values));
     }
   };
 
   return (
     <form className="flex flex-col gap-3" onSubmit={onSubmit}>
-      {fields.map(({ name, label, secret = true }) => (
+      {fields.map(({ name, label, secret = true, optional = false }) => (
         <div key={name} className="flex flex-col gap-2">
           <Label htmlFor={`${id}-${name}`} className="text-foreground">
             {label}
+            {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
           </Label>
           <Input
             id={`${id}-${name}`}
             type={secret ? "password" : "text"}
             autoComplete="off"
             className="text-foreground"
-            placeholder={isSaved ? "Saved. Enter a new value to replace it" : undefined}
-            value={drafts[name]}
+            placeholder={isSaved && !optional ? "Saved. Enter a new value to replace it" : undefined}
+            value={values[name]}
             disabled={isPending}
             onChange={event => {
               const { value } = event.target;
