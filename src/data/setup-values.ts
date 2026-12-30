@@ -33,63 +33,51 @@ export async function getSetupValues(db: DB, userId: string) {
 export async function saveSetupValues(db: DB, userId: string, input: SetupValueInput) {
   const { id, name } = input;
 
-  switch (input.kind) {
-    case "github": {
-      const { value } = input;
+  if (input.kind === "github") {
+    const { value } = input;
 
-      if (id) {
-        await db
-          .update(apiKeys)
-          .set({ name, value })
-          .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId), eq(apiKeys.apiKeyType, "github")));
-      } else {
-        await db.insert(apiKeys).values({ userId, apiKeyType: "github", name, value });
-      }
-      break;
+    if (id) {
+      await db
+        .update(apiKeys)
+        .set({ name, value })
+        .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId), eq(apiKeys.apiKeyType, "github")));
+    } else {
+      await db.insert(apiKeys).values({ userId, apiKeyType: "github", name, value });
     }
+  } else if (input.kind === "harness") {
+    const { harnessProvider, value } = input;
 
-    case "harness": {
-      const { harnessProvider, value } = input;
-
-      if (id) {
-        await db
-          .update(apiKeys)
-          .set({ name, value })
-          .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId), eq(apiKeys.harnessProvider, harnessProvider)));
-      } else {
-        await db.insert(apiKeys).values({ userId, apiKeyType: "harness", harnessProvider, name, value });
-      }
-      break;
+    if (id) {
+      await db
+        .update(apiKeys)
+        .set({ name, value })
+        .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId), eq(apiKeys.harnessProvider, harnessProvider)));
+    } else {
+      await db.insert(apiKeys).values({ userId, apiKeyType: "harness", harnessProvider, name, value });
     }
+  } else if (input.kind === "vercel") {
+    const { vercelToken, vercelTeamId, vercelProjectId } = input;
+    const values = { name, vercelToken, vercelTeamId, vercelProjectId };
 
-    case "vercel": {
-      const { vercelToken, vercelTeamId, vercelProjectId } = input;
-      const values = { name, vercelToken, vercelTeamId, vercelProjectId };
-
-      if (id) {
-        await db
-          .update(vercelSetup)
-          .set(values)
-          .where(and(eq(vercelSetup.id, id), eq(vercelSetup.userId, userId)));
-      } else {
-        await db.insert(vercelSetup).values({ userId, ...values });
-      }
-      break;
+    if (id) {
+      await db
+        .update(vercelSetup)
+        .set(values)
+        .where(and(eq(vercelSetup.id, id), eq(vercelSetup.userId, userId)));
+    } else {
+      await db.insert(vercelSetup).values({ userId, ...values });
     }
+  } else if (input.kind === "railway") {
+    const { railwayToken, railwayEnvironmentId } = input;
+    const values = { name, railwayToken, railwayEnvironmentId };
 
-    case "railway": {
-      const { railwayToken, railwayEnvironmentId } = input;
-      const values = { name, railwayToken, railwayEnvironmentId };
-
-      if (id) {
-        await db
-          .update(railwaySetup)
-          .set(values)
-          .where(and(eq(railwaySetup.id, id), eq(railwaySetup.userId, userId)));
-      } else {
-        await db.insert(railwaySetup).values({ userId, ...values });
-      }
-      break;
+    if (id) {
+      await db
+        .update(railwaySetup)
+        .set(values)
+        .where(and(eq(railwaySetup.id, id), eq(railwaySetup.userId, userId)));
+    } else {
+      await db.insert(railwaySetup).values({ userId, ...values });
     }
   }
 }
