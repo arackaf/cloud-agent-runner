@@ -20,7 +20,7 @@ const emptyValues = {
 
 type FormValues = typeof emptyValues;
 
-type SetupField = {
+export type SetupField = {
   name: keyof FormValues;
   label: string;
   /** Masks the input. Defaults to true. */
@@ -29,21 +29,28 @@ type SetupField = {
   optional?: boolean;
 };
 
+export type SavedRow = { id: number; name: string | null };
+
+/** Builds the single input that saves every field together. */
+export type ToInput = (values: FormValues & { id: number | null }) => SetupValueInput;
+
 type SetupValuesFormProps = {
+  /** The saved row to update, or null to insert a new one. */
+  row: SavedRow | null;
+  /** The fields besides name, which every form has. */
   fields: SetupField[];
-  isSaved: boolean;
-  /** Prefills fields that are safe to show. Don't pass secrets. */
-  savedValues?: Partial<FormValues>;
-  /** Builds the single input that saves every field together. */
-  toInput: (values: FormValues) => SetupValueInput;
+  toInput: ToInput;
+  onSaved?: () => void;
 };
 
-/** Saves its fields as one unit, so all are required unless marked optional. */
-export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, savedValues, toInput }) => {
+const nameField: SetupField = { name: "name", label: "Name", secret: false, optional: true };
+
+/** Saves its fields as one unit, so all are required unless marked optional. Only a saved name is shown. */
+export const SetupValuesForm: FC<SetupValuesFormProps> = ({ row, fields, toInput, onSaved }) => {
   const id = useId();
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Partial<FormValues>>({});
-  const values: FormValues = { ...emptyValues, ...savedValues, ...drafts };
+  const values: FormValues = { ...emptyValues, name: row?.name ?? "", ...drafts };
 
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (data: SetupValueInput) => saveSetupValuesServerFn({ data }),
@@ -51,6 +58,7 @@ export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, sav
       // Refetch first, so the form has the saved row's id and values before it can be submitted again
       await queryClient.invalidateQueries({ queryKey: getSetupValuesQueryOptions().queryKey });
       setDrafts({});
+      onSaved?.();
     },
   });
 
@@ -59,13 +67,13 @@ export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, sav
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSave && !isPending) {
-      mutate(toInput(values));
+      mutate(toInput({ ...values, id: row?.id ?? null }));
     }
   };
 
   return (
     <form className="flex flex-col gap-3" onSubmit={onSubmit}>
-      {fields.map(({ name, label, secret = true, optional = false }) => (
+      {[nameField, ...fields].map(({ name, label, secret = true, optional = false }) => (
         <div key={name} className="flex flex-col gap-2">
           <Label htmlFor={`${id}-${name}`} className="text-foreground">
             {label}
@@ -76,7 +84,7 @@ export const SetupValuesForm: FC<SetupValuesFormProps> = ({ fields, isSaved, sav
             type={secret ? "password" : "text"}
             autoComplete="off"
             className="text-foreground"
-            placeholder={isSaved && !optional ? "Saved. Enter a new value to replace it" : undefined}
+            placeholder={row && !optional ? "Saved. Enter a new value to replace it" : undefined}
             value={values[name]}
             disabled={isPending}
             onChange={event => {

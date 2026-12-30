@@ -34,28 +34,28 @@ function optionalId(value: unknown): number | null {
 
 // Rebuilds the input from known fields only, so a client can't set other columns (e.g. userId)
 function parseSetupValueInput(input: SetupValueInput): SetupValueInput {
+  const row = { id: optionalId(input?.id), name: optionalText(input?.name) };
+
   switch (input?.kind) {
     case "github":
-      return { kind: "github", value: requireText(input.value) };
+      return { ...row, kind: "github", value: requireText(input.value) };
     case "harness":
       if (!harnessProvider.enumValues.includes(input.harnessProvider)) {
         throw new Error("Unknown harness provider");
       }
-      return { kind: "harness", harnessProvider: input.harnessProvider, value: requireText(input.value) };
+      return { ...row, kind: "harness", harnessProvider: input.harnessProvider, value: requireText(input.value) };
     case "vercel":
       return {
+        ...row,
         kind: "vercel",
-        id: optionalId(input.id),
-        name: optionalText(input.name),
         vercelToken: requireText(input.vercelToken),
         vercelTeamId: requireText(input.vercelTeamId),
         vercelProjectId: requireText(input.vercelProjectId),
       };
     case "railway":
       return {
+        ...row,
         kind: "railway",
-        id: optionalId(input.id),
-        name: optionalText(input.name),
         railwayToken: requireText(input.railwayToken),
         railwayEnvironmentId: requireText(input.railwayEnvironmentId),
       };

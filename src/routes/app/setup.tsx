@@ -5,15 +5,13 @@ import { Check } from "lucide-react";
 
 import { SetupSection } from "#/components/setup/SetupSection";
 import { SetupValuesForm } from "#/components/setup/SetupValuesForm";
+import { SetupValuesList } from "#/components/setup/SetupValuesList";
 import { useSetupValues } from "#/lib/use-setup-values";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
 
 const RouteComponent: FC = () => {
   const { data } = useSuspenseQuery(getSetupValuesQueryOptions());
   const setup = useSetupValues(data);
-
-  const hasAnthropic = setup.harnessProviders.some(h => h.provider === "anthropic");
-  const hasCodex = setup.harnessProviders.some(h => h.provider === "codex");
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-8">
@@ -22,32 +20,32 @@ const RouteComponent: FC = () => {
       <SetupSection
         title="GitHub"
         description="A GitHub token lets agents access your repositories."
-        isSetUp={Boolean(setup.gitHubToken)}
+        isSetUp={Boolean(setup.gitHubKey)}
       >
         <SetupValuesForm
-          isSaved={Boolean(setup.gitHubToken)}
+          row={setup.gitHubKey}
           fields={[{ name: "value", label: "GitHub token" }]}
-          toInput={({ value }) => ({ kind: "github", value })}
+          toInput={({ id, name, value }) => ({ kind: "github", id, name, value })}
         />
       </SetupSection>
 
       <SetupSection
         title="Harness Provider"
         description="The coding agent that does the work. Add a key for at least one."
-        isSetUp={setup.harnessProviders.length > 0}
+        isSetUp={setup.harnessComplete}
       >
-        <ProviderGroup title="Anthropic" isSetUp={hasAnthropic}>
-          <SetupValuesForm
-            isSaved={hasAnthropic}
+        <ProviderGroup title="Anthropic" isSetUp={setup.anthropicKeys.length > 0}>
+          <SetupValuesList
+            rows={setup.anthropicKeys}
             fields={[{ name: "value", label: "Anthropic API key" }]}
-            toInput={({ value }) => ({ kind: "harness", harnessProvider: "anthropic", value })}
+            toInput={({ id, name, value }) => ({ kind: "harness", harnessProvider: "anthropic", id, name, value })}
           />
         </ProviderGroup>
-        <ProviderGroup title="Codex" isSetUp={hasCodex}>
-          <SetupValuesForm
-            isSaved={hasCodex}
+        <ProviderGroup title="Codex" isSetUp={setup.codexKeys.length > 0}>
+          <SetupValuesList
+            rows={setup.codexKeys}
             fields={[{ name: "value", label: "Codex API key" }]}
-            toInput={({ value }) => ({ kind: "harness", harnessProvider: "codex", value })}
+            toInput={({ id, name, value }) => ({ kind: "harness", harnessProvider: "codex", id, name, value })}
           />
         </ProviderGroup>
       </SetupSection>
@@ -55,21 +53,19 @@ const RouteComponent: FC = () => {
       <SetupSection
         title="Sandbox"
         description="Where agents run. Set up either Vercel or Railway; you don't need both."
-        isSetUp={setup.vercelComplete || setup.railwayComplete}
+        isSetUp={setup.sandboxComplete}
       >
-        <ProviderGroup title="Vercel" isSetUp={setup.vercelComplete}>
-          <SetupValuesForm
-            isSaved={setup.vercelComplete}
-            savedValues={{ name: data.vercel?.name ?? "" }}
+        <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0}>
+          <SetupValuesList
+            rows={setup.vercel}
             fields={[
-              { name: "name", label: "Name", secret: false, optional: true },
               { name: "vercelToken", label: "Vercel token" },
               { name: "vercelTeamId", label: "Vercel team ID", secret: false },
               { name: "vercelProjectId", label: "Vercel project ID", secret: false },
             ]}
-            toInput={({ name, vercelToken, vercelTeamId, vercelProjectId }) => ({
+            toInput={({ id, name, vercelToken, vercelTeamId, vercelProjectId }) => ({
               kind: "vercel",
-              id: data.vercel?.id ?? null,
+              id,
               name,
               vercelToken,
               vercelTeamId,
@@ -80,18 +76,16 @@ const RouteComponent: FC = () => {
         <div className="flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
           OR
         </div>
-        <ProviderGroup title="Railway" isSetUp={setup.railwayComplete}>
-          <SetupValuesForm
-            isSaved={setup.railwayComplete}
-            savedValues={{ name: data.railway?.name ?? "" }}
+        <ProviderGroup title="Railway" isSetUp={setup.railway.length > 0}>
+          <SetupValuesList
+            rows={setup.railway}
             fields={[
-              { name: "name", label: "Name", secret: false, optional: true },
               { name: "railwayToken", label: "Railway token" },
               { name: "railwayEnvironmentId", label: "Railway environment ID", secret: false },
             ]}
-            toInput={({ name, railwayToken, railwayEnvironmentId }) => ({
+            toInput={({ id, name, railwayToken, railwayEnvironmentId }) => ({
               kind: "railway",
-              id: data.railway?.id ?? null,
+              id,
               name,
               railwayToken,
               railwayEnvironmentId,

@@ -2,42 +2,29 @@ import { useMemo } from "react";
 
 import type { SetupValues } from "#/data/setup-values";
 
-export type HarnessValue = {
-  provider: NonNullable<SetupValues["apiKeys"][number]["harnessProvider"]>;
-  value: string;
-};
-
 export function useSetupValues({ apiKeys, vercel, railway }: SetupValues) {
   return useMemo(() => {
-    const gitHubToken = apiKeys.find(v => v.apiKeyType === "github")?.value ?? null;
+    const gitHubKey = apiKeys.find(v => v.apiKeyType === "github") ?? null;
     const cloudflareToken =
       apiKeys.find(v => v.apiKeyType === "deployment-provider" && v.deploymentProvider === "cloudflare")?.value ?? null;
 
-    const vercelToken = vercel?.vercelToken ?? null;
-    const vercelTeamId = vercel?.vercelTeamId ?? null;
-    const vercelProjectId = vercel?.vercelProjectId ?? null;
-    const railwayToken = railway?.railwayToken ?? null;
-    const railwayEnvironmentId = railway?.railwayEnvironmentId ?? null;
+    const harnessKeys = apiKeys.filter(v => v.apiKeyType === "harness");
+    const anthropicKeys = harnessKeys.filter(v => v.harnessProvider === "anthropic");
+    const codexKeys = harnessKeys.filter(v => v.harnessProvider === "codex");
 
-    const harnessProviders = apiKeys.flatMap<HarnessValue>(v =>
-      v.apiKeyType === "harness" && v.harnessProvider ? [{ provider: v.harnessProvider, value: v.value }] : [],
-    );
-
-    const vercelComplete = Boolean(vercelToken && vercelTeamId && vercelProjectId);
-    const railwayComplete = Boolean(railwayToken && railwayEnvironmentId);
-    const setupComplete = (vercelComplete || railwayComplete) && Boolean(gitHubToken) && harnessProviders.length > 0;
+    const harnessComplete = harnessKeys.length > 0;
+    const sandboxComplete = vercel.length > 0 || railway.length > 0;
+    const setupComplete = Boolean(gitHubKey) && harnessComplete && sandboxComplete;
 
     return {
-      gitHubToken,
+      gitHubKey,
       cloudflareToken,
-      vercelToken,
-      vercelTeamId,
-      vercelProjectId,
-      railwayToken,
-      railwayEnvironmentId,
-      harnessProviders,
-      vercelComplete,
-      railwayComplete,
+      anthropicKeys,
+      codexKeys,
+      vercel,
+      railway,
+      harnessComplete,
+      sandboxComplete,
       setupComplete,
     };
   }, [apiKeys, vercel, railway]);
