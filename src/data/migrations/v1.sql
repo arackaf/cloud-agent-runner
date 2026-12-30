@@ -1,6 +1,7 @@
 CREATE TYPE api_key_type AS ENUM ('sandbox', 'harness', 'github', 'deployment-provider');
 CREATE TYPE harness_provider AS ENUM ('codex', 'anthropic');
 CREATE TYPE deployment_provider AS ENUM ('cloudflare');
+CREATE TYPE sandbox_type AS ENUM ('railway', 'vercel');
 
 CREATE TABLE api_keys (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -73,6 +74,11 @@ CREATE TABLE user_thread_info (
   thread_id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
   name TEXT NULL,
+  sandbox_type sandbox_type NOT NULL,
+  sandbox_credentials JSON NOT NULL,
+  harness_provider harness_provider NOT NULL,
+  harness_api_key TEXT NOT NULL,
+  github_repositories TEXT[] NOT NULL,
 
   CONSTRAINT user_thread_info_user_id_fkey
     FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
