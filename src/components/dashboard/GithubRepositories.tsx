@@ -25,7 +25,7 @@ export const GithubRepositories: FC = () => {
           ))}
         </ul>
       )}
-      <LinkRepositoriesDialog />
+      <LinkRepositoriesDialog linkedRepositories={repositories} />
     </section>
   );
 };

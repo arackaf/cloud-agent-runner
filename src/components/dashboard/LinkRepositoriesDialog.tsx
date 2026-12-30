@@ -5,13 +5,19 @@ import { LoaderCircle } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "#/components/ui/dialog";
+import type { GithubRepository } from "#/data/github-repositories";
 import {
   getAvailableGithubRepositoriesQueryOptions,
   getGithubRepositoriesQueryOptions,
   linkGithubRepositoriesServerFn,
 } from "#/server-functions/github-repositories";
 
-export const LinkRepositoriesDialog: FC = () => {
+type LinkRepositoriesDialogProps = {
+  /** Repos the user has already linked, which are left out of the list. */
+  linkedRepositories: GithubRepository[];
+};
+
+export const LinkRepositoriesDialog: FC<LinkRepositoriesDialogProps> = ({ linkedRepositories }) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -23,16 +29,19 @@ export const LinkRepositoriesDialog: FC = () => {
         <DialogHeader>
           <DialogTitle>Link GitHub Repositories</DialogTitle>
         </DialogHeader>
-        <RepositoryPicker onLinked={() => setOpen(false)} />
+        <RepositoryPicker linkedRepositories={linkedRepositories} onLinked={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 };
 
 // Only mounted while the dialog is open, so that's when the repos load, and closing clears the selection
-const RepositoryPicker: FC<{ onLinked: () => void }> = ({ onLinked }) => {
+const RepositoryPicker: FC<LinkRepositoriesDialogProps & { onLinked: () => void }> = ({
+  linkedRepositories,
+  onLinked,
+}) => {
   const queryClient = useQueryClient();
-  const { data: repositories, isError } = useQuery(getAvailableGithubRepositoriesQueryOptions());
+  const { data, isError } = useQuery(getAvailableGithubRepositoriesQueryOptions());
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [isLinking, setIsLinking] = useState(false);
   const [linkFailed, setLinkFailed] = useState(false);
@@ -40,6 +49,9 @@ const RepositoryPicker: FC<{ onLinked: () => void }> = ({ onLinked }) => {
   const toggle = (id: number, checked: boolean) => {
     setSelectedIds(current => (checked ? [...current, id] : current.filter(selectedId => selectedId !== id)));
   };
+
+  const linkedNames = new Set(linkedRepositories.map(({ owner, name }) => `${owner}/${name}`));
+  const repositories = data?.filter(({ owner, name }) => !linkedNames.has(`${owner}/${name}`));
 
   const onLink = async () => {
     const selected = (repositories ?? []).filter(({ id }) => selectedIds.includes(id));
@@ -63,7 +75,7 @@ const RepositoryPicker: FC<{ onLinked: () => void }> = ({ onLinked }) => {
     <>
       {repositories ? (
         repositories.length === 0 ? (
-          <p className="text-muted-foreground">No repositories found.</p>
+          <p className="text-muted-foreground">No repositories left to link.</p>
         ) : (
           <ul className="flex max-h-[400px] flex-col divide-y overflow-y-auto rounded-lg border">
             {repositories.map(({ id, owner, name }) => (
