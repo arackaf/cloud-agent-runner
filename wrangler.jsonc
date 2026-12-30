@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cloud-agent-runner",
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
   "compatibility_date": "2026-12-16",
   "observability": {
     "enabled": true,
@@ -20,6 +20,20 @@
     {
       "binding": "HYPERDRIVE",
       "id": "860a0c1a13b341c3b763eac540cd02e3",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SANDBOX_AGENT_RUNNER",
+        "class_name": "SandboxAgentRunner",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SandboxAgentRunner"],
     },
   ],
 }
