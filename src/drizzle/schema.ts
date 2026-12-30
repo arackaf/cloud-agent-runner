@@ -7,6 +7,7 @@ import {
   timestamp,
   bigint,
   boolean,
+  json,
   index,
   foreignKey,
   primaryKey,
@@ -18,6 +19,7 @@ import { sql } from "drizzle-orm";
 export const apiKeyType = pgEnum("api_key_type", ["sandbox", "harness", "github", "deployment-provider"]);
 export const harnessProvider = pgEnum("harness_provider", ["codex", "anthropic"]);
 export const deploymentProvider = pgEnum("deployment_provider", ["cloudflare"]);
+export const sandboxType = pgEnum("sandbox_type", ["railway", "vercel"]);
 
 export const account = pgTable(
   "account",
@@ -257,6 +259,11 @@ export const userThreadInfo = pgTable(
     threadId: text("thread_id").primaryKey(),
     userId: text("user_id").notNull(),
     name: text(),
+    sandboxType: sandboxType("sandbox_type").notNull(),
+    sandboxCredentials: json("sandbox_credentials").notNull(),
+    harnessProvider: harnessProvider("harness_provider").notNull(),
+    harnessApiKey: text("harness_api_key").notNull(),
+    githubRepositories: text("github_repositories").array().notNull(),
   },
   table => [
     foreignKey({
