@@ -79,6 +79,12 @@ export const apiKeys = pgTable(
   ],
 );
 
+export const chatActivities = pgTable("chat_activities", {
+  threadId: text("thread_id").primaryKey(),
+  activitiesJson: jsonb("activities_json").notNull(),
+  updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+});
+
 export const chatInterrupts = pgTable("chat_interrupts", {
   interruptId: text("interrupt_id").primaryKey(),
   runId: text("run_id").notNull(),
