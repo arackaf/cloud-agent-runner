@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as UiTestRouteImport } from './routes/ui-test'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiRailwaySandboxRouteImport } from './routes/api/railway-sandbox'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppNewSandboxRouteImport } from './routes/app/new-sandbox'
@@ -40,6 +41,11 @@ const UiTestRoute = UiTestRouteImport.update({
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRailwaySandboxRoute = ApiRailwaySandboxRouteImport.update({
+  id: '/api/railway-sandbox',
+  path: '/api/railway-sandbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/railway-sandbox': typeof ApiRailwaySandboxRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ui-test': typeof UiTestRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/railway-sandbox': typeof ApiRailwaySandboxRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/railway-sandbox': typeof ApiRailwaySandboxRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/ui-test'
     | '/api/chat'
+    | '/api/railway-sandbox'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ui-test'
     | '/api/chat'
+    | '/api/railway-sandbox'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/ui-test'
     | '/api/chat'
+    | '/api/railway-sandbox'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -174,6 +186,7 @@ export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
   UiTestRoute: typeof UiTestRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiRailwaySandboxRoute: typeof ApiRailwaySandboxRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/railway-sandbox': {
+      id: '/api/railway-sandbox'
+      path: '/api/railway-sandbox'
+      fullPath: '/api/railway-sandbox'
+      preLoaderRoute: typeof ApiRailwaySandboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -295,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
   UiTestRoute: UiTestRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiRailwaySandboxRoute: ApiRailwaySandboxRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

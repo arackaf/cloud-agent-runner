@@ -1,11 +1,12 @@
 import { GithubRepositories } from "#/components/dashboard/GithubRepositories";
 import { RecentThreads } from "#/components/dashboard/RecentThreads";
+import { SetupIncomplete } from "#/components/setup/SetupIncomplete";
 import { useSetupValues } from "#/lib/use-setup-values";
 import { getGithubRepositoriesQueryOptions } from "#/server-functions/github-repositories";
 import { getRecentSandboxesQueryOptions } from "#/server-functions/sandboxes";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/dashboard")({
   loader: ({ context }) => {
@@ -32,12 +33,7 @@ function RouteComponent() {
           <GithubRepositories />
         </>
       ) : (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">One or more setup values are missing.</p>
-          <Link to="/app/setup" className="text-blue-500 underline">
-            Finish setting up your account
-          </Link>
-        </div>
+        <SetupIncomplete />
       )}
     </div>
   );
