@@ -15,7 +15,17 @@ import { AnthropicInstructions, GitHubInstructions, RailwayInstructions } from "
 const showCodex: boolean = false;
 const showVercel: boolean = false;
 
-const RouteComponent: FC = () => {
+export const Route = createFileRoute("/app/setup")({
+  loader: ({ context }) => {
+    const { queryClient } = context;
+
+    // Prefetch without blocking navigation; useSuspenseQuery surfaces any error
+    queryClient.query(getSetupValuesQueryOptions()).catch(() => {});
+  },
+  component: RouteComponent,
+});
+
+function RouteComponent() {
   const { data } = useSuspenseQuery(getSetupValuesQueryOptions());
   const setup = useSetupValues(data);
 
@@ -116,7 +126,7 @@ const RouteComponent: FC = () => {
       </SetupSection>
     </div>
   );
-};
+}
 
 type ProviderGroupProps = {
   title: string;
@@ -141,14 +151,3 @@ const ProviderGroup: FC<ProviderGroupProps> = ({ title, isSetUp, instructions, c
     </section>
   );
 };
-
-// Must stay below RouteComponent, which is a const and so isn't hoisted
-export const Route = createFileRoute("/app/setup")({
-  loader: ({ context }) => {
-    const { queryClient } = context;
-
-    // Prefetch without blocking navigation; useSuspenseQuery surfaces any error
-    queryClient.query(getSetupValuesQueryOptions()).catch(() => {});
-  },
-  component: RouteComponent,
-});

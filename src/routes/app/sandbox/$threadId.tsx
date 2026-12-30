@@ -1,7 +1,10 @@
-import type { FC } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
-const RouteComponent: FC = () => {
+export const Route = createFileRoute("/app/sandbox/$threadId")({
+  component: RouteComponent,
+});
+
+function RouteComponent() {
   const { threadId } = Route.useParams();
 
   return (
@@ -10,9 +13,4 @@ const RouteComponent: FC = () => {
       <p className="text-sm text-muted-foreground">Thread {threadId}</p>
     </div>
   );
-};
-
-// Must stay below RouteComponent, which is a const and so isn't hoisted
-export const Route = createFileRoute("/app/sandbox/$threadId")({
-  component: RouteComponent,
-});
+}
