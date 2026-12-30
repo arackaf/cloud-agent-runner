@@ -8,6 +8,7 @@ import { SetupValuesForm } from "#/components/setup/SetupValuesForm";
 import { SetupValuesList } from "#/components/setup/SetupValuesList";
 import { useSetupValues } from "#/lib/use-setup-values";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
+import { GitHubInstructions } from "#/lib/SetupInstructions";
 
 const RouteComponent: FC = () => {
   const { data } = useSuspenseQuery(getSetupValuesQueryOptions());
@@ -21,6 +22,7 @@ const RouteComponent: FC = () => {
         title="GitHub"
         description="A GitHub token lets agents access your repositories."
         isSetUp={Boolean(setup.gitHubKey)}
+        instructions={GitHubInstructions}
       >
         <SetupValuesForm
           row={setup.gitHubKey}
@@ -33,6 +35,7 @@ const RouteComponent: FC = () => {
         title="Harness Provider"
         description="The coding agent that does the work. Add a key for at least one."
         isSetUp={setup.harnessComplete}
+        instructions={""}
       >
         <ProviderGroup title="Anthropic" isSetUp={setup.anthropicKeys.length > 0}>
           <SetupValuesList
@@ -54,6 +57,7 @@ const RouteComponent: FC = () => {
         title="Sandbox"
         description="Where agents run. Set up either Vercel or Railway; you don't need both."
         isSetUp={setup.sandboxComplete}
+        instructions={""}
       >
         <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0}>
           <SetupValuesList

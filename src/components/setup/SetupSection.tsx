@@ -17,9 +17,10 @@ type SetupSectionProps = {
   description: string;
   isSetUp: boolean;
   children: ReactNode;
+  instructions: ReactNode;
 };
 
-export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetUp, children }) => {
+export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetUp, instructions, children }) => {
   return (
     <Collapsible>
       <CollapsibleTrigger
@@ -38,9 +39,9 @@ export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetU
       <CollapsibleContent className="text-sm text-muted-foreground animate-collapse">
         {/* Padding keeps focus rings from being clipped by the collapse animation's overflow-hidden */}
         <div className="flex flex-col gap-4 px-1 pt-4 pb-1">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <p>{description}</p>
-            <InstructionsDialog title={title} />
+            <InstructionsDialog title={title} content={instructions} />
           </div>
           {children}
         </div>
@@ -49,7 +50,7 @@ export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetU
   );
 };
 
-const InstructionsDialog: FC<{ title: string }> = ({ title }) => {
+const InstructionsDialog: FC<{ title: string; content: ReactNode }> = ({ title, content }) => {
   return (
     <Dialog>
       <DialogTrigger
@@ -64,15 +65,11 @@ const InstructionsDialog: FC<{ title: string }> = ({ title }) => {
       >
         <Info />
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[80vh] overflow-y-auto max-w-[min(700px,95vw)] sm:max-w-[min(700px,95vw)]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {/* TODO: real instructions */}
-          <DialogDescription>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
-            dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-            ea commodo consequat.
-          </DialogDescription>
+          <DialogDescription>{content}</DialogDescription>
         </DialogHeader>
       </DialogContent>
     </Dialog>
