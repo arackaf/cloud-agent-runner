@@ -14,6 +14,8 @@ import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as UiTestRouteImport } from './routes/ui-test'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
+import { Route as AppNewSandboxRouteImport } from './routes/app/new-sandbox'
+import { Route as AppSandboxesRouteImport } from './routes/app/sandboxes'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppSandboxThreadIdRouteImport } from './routes/app/sandbox/$threadId'
@@ -43,6 +45,16 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppNewSandboxRoute = AppNewSandboxRouteImport.update({
+  id: '/new-sandbox',
+  path: '/new-sandbox',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSandboxesRoute = AppSandboxesRouteImport.update({
+  id: '/sandboxes',
+  path: '/sandboxes',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppSetupRoute = AppSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
@@ -64,6 +76,8 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/new-sandbox': typeof AppNewSandboxRoute
+  '/app/sandboxes': typeof AppSandboxesRoute
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -73,6 +87,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/new-sandbox': typeof AppNewSandboxRoute
+  '/app/sandboxes': typeof AppSandboxesRoute
   '/app/setup': typeof AppSetupRoute
   '/app': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -84,6 +100,8 @@ export interface FileRoutesById {
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/new-sandbox': typeof AppNewSandboxRoute
+  '/app/sandboxes': typeof AppSandboxesRoute
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -96,6 +114,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/ui-test'
     | '/app/dashboard'
+    | '/app/new-sandbox'
+    | '/app/sandboxes'
     | '/app/setup'
     | '/app/'
     | '/api/auth/$'
@@ -105,6 +125,8 @@ export interface FileRouteTypes {
     | '/'
     | '/ui-test'
     | '/app/dashboard'
+    | '/app/new-sandbox'
+    | '/app/sandboxes'
     | '/app/setup'
     | '/app'
     | '/api/auth/$'
@@ -115,6 +137,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/ui-test'
     | '/app/dashboard'
+    | '/app/new-sandbox'
+    | '/app/sandboxes'
     | '/app/setup'
     | '/app/'
     | '/api/auth/$'
@@ -165,6 +189,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/new-sandbox': {
+      id: '/app/new-sandbox'
+      path: '/new-sandbox'
+      fullPath: '/app/new-sandbox'
+      preLoaderRoute: typeof AppNewSandboxRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/sandboxes': {
+      id: '/app/sandboxes'
+      path: '/sandboxes'
+      fullPath: '/app/sandboxes'
+      preLoaderRoute: typeof AppSandboxesRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/setup': {
       id: '/app/setup'
       path: '/setup'
@@ -191,6 +229,8 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
+  AppNewSandboxRoute: typeof AppNewSandboxRoute
+  AppSandboxesRoute: typeof AppSandboxesRoute
   AppSetupRoute: typeof AppSetupRoute
   AppIndexRoute: typeof AppIndexRoute
   AppSandboxThreadIdRoute: typeof AppSandboxThreadIdRoute
@@ -198,6 +238,8 @@ interface AppRouteRouteChildren {
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
+  AppNewSandboxRoute: AppNewSandboxRoute,
+  AppSandboxesRoute: AppSandboxesRoute,
   AppSetupRoute: AppSetupRoute,
   AppIndexRoute: AppIndexRoute,
   AppSandboxThreadIdRoute: AppSandboxThreadIdRoute,

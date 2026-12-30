@@ -1,12 +1,26 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { getSandboxesServerFn } from "./sandboxes";
+import type { SandboxesInput } from "../data/sandboxes";
+import { getRecentSandboxesServerFn, getSandboxesServerFn } from "./sandboxes";
 
-export const getSandboxesQueryOptions = () => {
+// Both keys start with "sandboxes", so invalidating ["sandboxes"] refreshes everything
+
+export const getRecentSandboxesQueryOptions = () => {
   return queryOptions({
-    queryKey: ["sandboxes"],
+    queryKey: ["sandboxes", "recent"],
     queryFn: () => {
-      return getSandboxesServerFn();
+      return getRecentSandboxesServerFn();
+    },
+    staleTime: 1000 * 60 * 60, // 1 hour
+    gcTime: 1000 * 60 * 60, // 1 hour
+  });
+};
+
+export const getSandboxesQueryOptions = ({ search = "", page = 1 }: SandboxesInput = {}) => {
+  return queryOptions({
+    queryKey: ["sandboxes", "list", { search, page }],
+    queryFn: () => {
+      return getSandboxesServerFn({ data: { search, page } });
     },
     staleTime: 1000 * 60 * 60, // 1 hour
     gcTime: 1000 * 60 * 60, // 1 hour

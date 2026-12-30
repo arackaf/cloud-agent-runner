@@ -1,12 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { getSandboxes } from "../data/sandboxes";
+import { getRecentSandboxes, getSandboxes, type SandboxesInput } from "../data/sandboxes";
 import { requireUserId } from "#/lib/server-auth";
 
-export const getSandboxesServerFn = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+export const getRecentSandboxesServerFn = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const userId = requireUserId(context);
 
-  return getSandboxes(context.db, userId);
+  return getRecentSandboxes(context.db, userId);
 });
 
-export { getSandboxesQueryOptions } from "./sandboxes-query-options";
+function parseSandboxesInput({ search, page = 1 }: SandboxesInput): SandboxesInput {
+  if (search !== undefined && typeof search !== "string") {
+    throw new Error("Invalid search");
+  }
+  if (!Number.isSafeInteger(page) || page < 1) {
+    throw new Error("Invalid page");
+  }
+  return { search: search?.trim() || undefined, page };
+}
+
+export const getSandboxesServerFn = createServerFn({ method: "GET" })
+  .validator(parseSandboxesInput)
+  .handler(async ({ context, data }) => {
+    const userId = requireUserId(context);
+
+    return getSandboxes(context.db, userId, data);
+  });
+
+export { getRecentSandboxesQueryOptions, getSandboxesQueryOptions } from "./sandboxes-query-options";
