@@ -78,6 +78,7 @@ CREATE TABLE user_thread_info (
   sandbox_credentials JSON NOT NULL,
   harness_provider harness_provider NOT NULL,
   harness_api_key TEXT NOT NULL,
+  github_token TEXT NOT NULL,
   github_repositories TEXT[] NOT NULL,
 
   CONSTRAINT user_thread_info_user_id_fkey

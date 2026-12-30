@@ -73,17 +73,15 @@ const SandboxOptions: FC<SandboxOptionsProps> = ({ setupValues, repositories }) 
     setIsError(false);
 
     try {
-      const threadId = await createThreadServerFn();
-      await navigate({
-        to: "/app/sandbox/$threadId",
-        params: { threadId },
-        search: {
-          "sandbox-credentials": getId("sandbox-credentials"),
-          "anthropic-credentials": getId("anthropic-credentials"),
-          "gh-credentials": getId("gh-credentials"),
-          "gh-repo": getId("gh-repo"),
+      const threadId = await createThreadServerFn({
+        data: {
+          railwaySetupId: getId("sandbox-credentials"),
+          anthropicKeyId: getId("anthropic-credentials"),
+          githubKeyId: getId("gh-credentials"),
+          githubRepositoryId: getId("gh-repo"),
         },
       });
+      await navigate({ to: "/app/sandbox/$threadId", params: { threadId } });
     } catch {
       setIsError(true);
     } finally {

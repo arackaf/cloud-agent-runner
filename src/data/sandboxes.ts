@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike } from "drizzle-orm";
 
-import { chatThreads, userThreadInfo } from "../drizzle/schema";
+import { apiKeys, chatThreads, githubRepositories, railwaySetup, userThreadInfo } from "../drizzle/schema";
 import type { DB } from "./db";
 
 const RECENT_LIMIT = 3;
@@ -56,10 +56,81 @@ export async function userOwnsThread(db: DB, userId: string, threadId: string) {
   return row !== undefined;
 }
 
-/** Creates a thread owned by the user, and returns its id. */
-export async function createThread(db: DB, userId: string) {
+/** Ids of the saved rows to run a new thread with. */
+export type CreateThreadInput = {
+  railwaySetupId: number;
+  anthropicKeyId: number;
+  githubKeyId: number;
+  githubRepositoryId: number;
+};
+
+type RailwayCredentials = { railwayToken: string; railwayEnvironmentId: string };
+
+/**
+ * Creates a thread owned by the user, and returns its id. The credentials are copied onto the thread, so changing them
+ * in setup later doesn't affect it.
+ */
+export async function createThread(db: DB, userId: string, input: CreateThreadInput) {
+  // Matching on userId as well means another user's rows are never found
+  const [[sandboxCredentials], [harnessKey], [githubKey], [repository]] = await Promise.all([
+    db
+      .select({ railwayToken: railwaySetup.railwayToken, railwayEnvironmentId: railwaySetup.railwayEnvironmentId })
+      .from(railwaySetup)
+      .where(and(eq(railwaySetup.id, input.railwaySetupId), eq(railwaySetup.userId, userId))),
+    db
+      .select({ value: apiKeys.value })
+      .from(apiKeys)
+      .where(
+        and(eq(apiKeys.id, input.anthropicKeyId), eq(apiKeys.userId, userId), eq(apiKeys.harnessProvider, "anthropic")),
+      ),
+    db
+      .select({ value: apiKeys.value })
+      .from(apiKeys)
+      .where(and(eq(apiKeys.id, input.githubKeyId), eq(apiKeys.userId, userId), eq(apiKeys.apiKeyType, "github"))),
+    db
+      .select({ url: githubRepositories.url })
+      .from(githubRepositories)
+      .where(and(eq(githubRepositories.id, input.githubRepositoryId), eq(githubRepositories.userId, userId))),
+  ]);
+
+  if (!sandboxCredentials || !harnessKey || !githubKey || !repository) {
+    throw new Error("Sandbox credentials, harness credentials, GitHub token or repository not found");
+  }
+
   const threadId = crypto.randomUUID();
-  await db.insert(userThreadInfo).values({ threadId, userId });
+  await db.insert(userThreadInfo).values({
+    threadId,
+    userId,
+    sandboxType: "railway",
+    sandboxCredentials: sandboxCredentials satisfies RailwayCredentials,
+    harnessProvider: "anthropic",
+    harnessApiKey: harnessKey.value,
+    githubToken: githubKey.value,
+    githubRepositories: [repository.url],
+  });
 
   return threadId;
+}
+
+/** What to run the user's Railway thread with, or null if they don't have one with that id. Contains secrets. */
+export async function getRailwayThreadConfig(db: DB, userId: string, threadId: string) {
+  const [row] = await db
+    .select({
+      sandboxCredentials: userThreadInfo.sandboxCredentials,
+      harnessApiKey: userThreadInfo.harnessApiKey,
+      githubToken: userThreadInfo.githubToken,
+      githubRepositories: userThreadInfo.githubRepositories,
+    })
+    .from(userThreadInfo)
+    .where(
+      and(
+        eq(userThreadInfo.threadId, threadId),
+        eq(userThreadInfo.userId, userId),
+        eq(userThreadInfo.sandboxType, "railway"),
+      ),
+    )
+    .limit(1);
+
+  // Safe to cast because createThread is the only thing that writes this column
+  return row ? { ...row, sandboxCredentials: row.sandboxCredentials as RailwayCredentials } : null;
 }

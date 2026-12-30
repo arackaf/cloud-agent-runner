@@ -6,6 +6,7 @@ export const sandboxRailway = (
   ghToken: string,
   railwayToken: string,
   railwayEnvironmentId: string,
+  repoUrl: string,
 ) =>
   defineSandbox({
     id: "repo-agent",
@@ -17,7 +18,9 @@ export const sandboxRailway = (
     }),
     workspace: defineWorkspace({
       source: githubRepo({
-        repo: "arackaf/tanstack-ai-sandboxes-blog-post",
+        repo: repoUrl,
+        // Needed to clone private repos
+        auth: { token: ghToken },
       }),
       setup: ["npm install"],
       secrets: createSecrets({

@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { createThread, getRecentSandboxes, getSandboxes, type SandboxesInput } from "../data/sandboxes";
+import {
+  createThread,
+  getRecentSandboxes,
+  getSandboxes,
+  type CreateThreadInput,
+  type SandboxesInput,
+} from "../data/sandboxes";
 import { requireUserId } from "#/lib/server-auth";
 
 export const getRecentSandboxesServerFn = createServerFn({ method: "GET" }).handler(async ({ context }) => {
@@ -27,11 +33,29 @@ export const getSandboxesServerFn = createServerFn({ method: "GET" })
     return getSandboxes(context.db, userId, data);
   });
 
-/** Creates a thread owned by the user, and returns its id. Must happen before the chat for it is opened. */
-export const createThreadServerFn = createServerFn({ method: "POST" }).handler(async ({ context }) => {
-  const userId = requireUserId(context);
+function requireId(id: unknown): number {
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
+    throw new Error("Invalid id");
+  }
+  return id;
+}
 
-  return createThread(context.db, userId);
-});
+function parseCreateThreadInput(input: CreateThreadInput): CreateThreadInput {
+  return {
+    railwaySetupId: requireId(input?.railwaySetupId),
+    anthropicKeyId: requireId(input?.anthropicKeyId),
+    githubKeyId: requireId(input?.githubKeyId),
+    githubRepositoryId: requireId(input?.githubRepositoryId),
+  };
+}
+
+/** Creates a thread owned by the user, and returns its id. Must happen before the chat for it is opened. */
+export const createThreadServerFn = createServerFn({ method: "POST" })
+  .validator(parseCreateThreadInput)
+  .handler(async ({ context, data }) => {
+    const userId = requireUserId(context);
+
+    return createThread(context.db, userId, data);
+  });
 
 export { getRecentSandboxesQueryOptions, getSandboxesQueryOptions } from "./sandboxes-query-options";

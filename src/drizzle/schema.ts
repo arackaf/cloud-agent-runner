@@ -264,6 +264,7 @@ export const userThreadInfo = pgTable(
     harnessProvider: harnessProvider("harness_provider").notNull(),
     harnessApiKey: text("harness_api_key").notNull(),
     githubRepositories: text("github_repositories").array().notNull(),
+    githubToken: text("github_token").notNull(),
   },
   table => [
     foreignKey({

@@ -1,4 +1,3 @@
-import { and, eq } from "drizzle-orm";
 import { Pool } from "pg";
 import { DurableObject } from "cloudflare:workers";
 
@@ -10,8 +9,7 @@ import { withSandbox } from "@tanstack/ai-sandbox";
 import { getDb } from "#/data/db";
 import { sandboxRailway } from "#/lib/railway-sandbox";
 import { createChatPersistence } from "#/data/chat-persistence";
-import { apiKeys, railwaySetup } from "#/drizzle/schema";
-import { userOwnsThread } from "#/data/sandboxes";
+import { getRailwayThreadConfig, userOwnsThread } from "#/data/sandboxes";
 
 const sandboxes = {
   "/railway-request": sandboxRailway,
@@ -24,7 +22,7 @@ export class SandboxAgentRunner extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
-    const { pathname, searchParams } = new URL(request.url);
+    const { pathname } = new URL(request.url);
     const createSandbox = sandboxes[pathname as keyof typeof sandboxes];
     if (!createSandbox) {
       return new Response("Not found", { status: 404 });
@@ -50,46 +48,23 @@ export class SandboxAgentRunner extends DurableObject<Env> {
     }
 
     if (request.method === "POST") {
-      const sandboxCredentialsId = Number(searchParams.get("sandbox-credentials"));
-      const ghCredentialsId = Number(searchParams.get("gh-credentials"));
-      const anthropicId = Number(searchParams.get("anthropic-credentials"));
-
-      // A missing param becomes 0, which is never a valid id
-      const ids = [sandboxCredentialsId, ghCredentialsId, anthropicId];
-      if (!ids.every(id => Number.isInteger(id) && id > 0)) {
-        return new Response("Missing or invalid credential params", { status: 400 });
-      }
-
-      // Matching on userId as well means another user's credentials are never found
-      const [[railwayCredentials], [ghCredentials], [anthropicCredentials]] = await Promise.all([
-        db
-          .select({ token: railwaySetup.railwayToken, environmentId: railwaySetup.railwayEnvironmentId })
-          .from(railwaySetup)
-          .where(and(eq(railwaySetup.id, sandboxCredentialsId), eq(railwaySetup.userId, userId))),
-        db
-          .select({ value: apiKeys.value })
-          .from(apiKeys)
-          .where(and(eq(apiKeys.id, ghCredentialsId), eq(apiKeys.userId, userId), eq(apiKeys.apiKeyType, "github"))),
-        db
-          .select({ value: apiKeys.value })
-          .from(apiKeys)
-          .where(
-            and(eq(apiKeys.id, anthropicId), eq(apiKeys.userId, userId), eq(apiKeys.harnessProvider, "anthropic")),
-          ),
-      ]);
-
-      if (!railwayCredentials || !ghCredentials || !anthropicCredentials) {
-        return new Response("Credentials not found", { status: 403 });
-      }
-
-      const sandbox = createSandbox(
-        anthropicCredentials.value,
-        ghCredentials.value,
-        railwayCredentials.token,
-        railwayCredentials.environmentId,
-      );
-
+      // Only read here: a GET has no body, so parsing it would throw
       const { messages, threadId, runId } = (await request.json()) as any;
+
+      const config = await getRailwayThreadConfig(db, userId, threadId);
+      // Also covers threads that belong to someone else
+      if (!config) {
+        return new Response("Thread not found", { status: 403 });
+      }
+
+      const { sandboxCredentials, harnessApiKey, githubToken, githubRepositories } = config;
+      const sandbox = createSandbox(
+        harnessApiKey,
+        githubToken,
+        sandboxCredentials.railwayToken,
+        sandboxCredentials.railwayEnvironmentId,
+        githubRepositories[0],
+      );
 
       const stream = chat({
         adapter: claudeCodeText("claude-opus-4-8"),

@@ -1,25 +1,19 @@
 import { useState, type FC, type SubmitEvent } from "react";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
-import { getRouteApi } from "@tanstack/react-router";
 import { LoaderCircle } from "lucide-react";
 
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-
-const routeApi = getRouteApi("/app/sandbox/$threadId");
 
 type ActiveSandboxProps = {
   threadId: string;
 };
 
 export const ActiveSandbox: FC<ActiveSandboxProps> = ({ threadId }) => {
-  const search = routeApi.useSearch();
   const [prompt, setPrompt] = useState("");
 
-  const query = new URLSearchParams(Object.entries(search).map(([name, id]) => [name, String(id)]));
-
   const { messages, sendMessage, isLoading, error } = useChat({
-    connection: fetchServerSentEvents(`/api/railway-sandbox?${query}`),
+    connection: fetchServerSentEvents("/api/railway-sandbox"),
     threadId,
     persistence: true,
   });
