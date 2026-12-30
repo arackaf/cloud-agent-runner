@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as UiTestRouteImport } from './routes/ui-test'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppNewSandboxRouteImport } from './routes/app/new-sandbox'
@@ -34,6 +35,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const UiTestRoute = UiTestRouteImport.update({
   id: '/ui-test',
   path: '/ui-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
+  '/api/chat': typeof ApiChatRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ui-test': typeof UiTestRoute
+  '/api/chat': typeof ApiChatRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
   '/ui-test': typeof UiTestRoute
+  '/api/chat': typeof ApiChatRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/new-sandbox': typeof AppNewSandboxRoute
   '/app/sandboxes': typeof AppSandboxesRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/ui-test'
+    | '/api/chat'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ui-test'
+    | '/api/chat'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/ui-test'
+    | '/api/chat'
     | '/app/dashboard'
     | '/app/new-sandbox'
     | '/app/sandboxes'
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
   UiTestRoute: typeof UiTestRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       path: '/ui-test'
       fullPath: '/ui-test'
       preLoaderRoute: typeof UiTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -274,6 +294,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
   UiTestRoute: UiTestRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

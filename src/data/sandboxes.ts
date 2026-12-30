@@ -45,3 +45,23 @@ export async function getSandboxes(db: DB, userId: string, { search, page = 1 }:
       .offset((page - 1) * PAGE_SIZE)
   );
 }
+
+export async function userOwnsThread(db: DB, userId: string, threadId: string) {
+  const [row] = await db
+    .select({ threadId: userThreadInfo.threadId })
+    .from(userThreadInfo)
+    .where(and(eq(userThreadInfo.threadId, threadId), eq(userThreadInfo.userId, userId)))
+    .limit(1);
+
+  return row !== undefined;
+}
+
+/**
+ * Makes the user the owner of a new thread. Returns whether they own it, so false means it's someone else's.
+ * `name` is only used when the thread is new.
+ */
+export async function claimThread(db: DB, userId: string, threadId: string, name?: string) {
+  await db.insert(userThreadInfo).values({ threadId, userId, name }).onConflictDoNothing();
+
+  return userOwnsThread(db, userId, threadId);
+}

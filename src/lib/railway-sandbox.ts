@@ -1,11 +1,20 @@
 import { createSecrets, defineSandbox, defineWorkspace, githubRepo } from "@tanstack/ai-sandbox";
 import { railwaySandbox } from "@tanstack/ai-sandbox-railway";
 
-export const sandboxRailway = (anthropicApiKey: string, ghToken: string) =>
+export const sandboxRailway = (
+  anthropicApiKey: string,
+  ghToken: string,
+  railwayToken: string,
+  railwayEnvironmentId: string,
+) =>
   defineSandbox({
     id: "repo-agent",
     // Workers throws "Illegal invocation" when fetch is called as a method of another object (the railway SDK does config.fetch(...))
-    provider: railwaySandbox({ fetch: (...args) => fetch(...args) }),
+    provider: railwaySandbox({
+      fetch: (...args) => fetch(...args),
+      token: railwayToken,
+      environmentId: railwayEnvironmentId,
+    }),
     workspace: defineWorkspace({
       source: githubRepo({
         repo: "arackaf/tanstack-ai-sandboxes-blog-post",
