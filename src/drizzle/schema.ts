@@ -263,8 +263,8 @@ export const userThreadInfo = pgTable(
     sandboxCredentials: json("sandbox_credentials").notNull(),
     harnessProvider: harnessProvider("harness_provider").notNull(),
     harnessApiKey: text("harness_api_key").notNull(),
-    githubRepositories: text("github_repositories").array().notNull(),
     githubToken: text("github_token").notNull(),
+    githubRepositories: text("github_repositories").array().notNull(),
   },
   table => [
     foreignKey({
