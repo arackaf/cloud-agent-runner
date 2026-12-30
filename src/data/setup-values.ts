@@ -29,6 +29,18 @@ export async function getSetupValues(db: DB, userId: string) {
   return { apiKeys: keys, vercel, railway };
 }
 
+/** The user's GitHub token, or null if they haven't saved one. */
+export async function getGithubToken(db: DB, userId: string) {
+  const [row] = await db
+    .select({ value: apiKeys.value })
+    .from(apiKeys)
+    .where(and(eq(apiKeys.userId, userId), eq(apiKeys.apiKeyType, "github")))
+    .orderBy(apiKeys.id)
+    .limit(1);
+
+  return row?.value ?? null;
+}
+
 /** Updates the user's row with the given id, or inserts a new row if there's no id. */
 export async function saveSetupValues(db: DB, userId: string, input: SetupValueInput) {
   const { id, name } = input;
