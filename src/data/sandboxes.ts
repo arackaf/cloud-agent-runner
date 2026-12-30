@@ -56,12 +56,10 @@ export async function userOwnsThread(db: DB, userId: string, threadId: string) {
   return row !== undefined;
 }
 
-/**
- * Makes the user the owner of a new thread. Returns whether they own it, so false means it's someone else's.
- * `name` is only used when the thread is new.
- */
-export async function claimThread(db: DB, userId: string, threadId: string, name?: string) {
-  await db.insert(userThreadInfo).values({ threadId, userId, name }).onConflictDoNothing();
+/** Creates a thread owned by the user, and returns its id. */
+export async function createThread(db: DB, userId: string) {
+  const threadId = crypto.randomUUID();
+  await db.insert(userThreadInfo).values({ threadId, userId });
 
-  return userOwnsThread(db, userId, threadId);
+  return threadId;
 }

@@ -264,7 +264,7 @@ function createMetadataStore(db: DB): MetadataStore {
 /**
  * Chat state stored in Postgres, for withPersistence and reconstructChat. Create one per request, since `db` is.
  *
- * The stores don't know about users: check claimThread or userOwnsThread before using a thread id from the client.
+ * The stores don't know about users: check userOwnsThread before using a thread id from the client.
  */
 export function createChatPersistence(db: DB): ChatPersistence {
   return defineAIPersistence({

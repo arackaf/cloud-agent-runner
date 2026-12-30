@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { getRecentSandboxes, getSandboxes, type SandboxesInput } from "../data/sandboxes";
+import { createThread, getRecentSandboxes, getSandboxes, type SandboxesInput } from "../data/sandboxes";
 import { requireUserId } from "#/lib/server-auth";
 
 export const getRecentSandboxesServerFn = createServerFn({ method: "GET" }).handler(async ({ context }) => {
@@ -26,5 +26,12 @@ export const getSandboxesServerFn = createServerFn({ method: "GET" })
 
     return getSandboxes(context.db, userId, data);
   });
+
+/** Creates a thread owned by the user, and returns its id. Must happen before the chat for it is opened. */
+export const createThreadServerFn = createServerFn({ method: "POST" }).handler(async ({ context }) => {
+  const userId = requireUserId(context);
+
+  return createThread(context.db, userId);
+});
 
 export { getRecentSandboxesQueryOptions, getSandboxesQueryOptions } from "./sandboxes-query-options";
