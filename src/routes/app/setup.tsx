@@ -10,6 +10,10 @@ import { useSetupValues } from "#/lib/use-setup-values";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
 import { GitHubInstructions } from "#/lib/SetupInstructions";
 
+// Hidden for now. Flip to true to bring them back.
+const showCodex: boolean = false;
+const showVercel: boolean = false;
+
 const RouteComponent: FC = () => {
   const { data } = useSuspenseQuery(getSetupValuesQueryOptions());
   const setup = useSetupValues(data);
@@ -33,7 +37,11 @@ const RouteComponent: FC = () => {
 
       <SetupSection
         title="Harness Provider"
-        description="The coding agent that does the work. Add a key for at least one."
+        description={
+          showCodex
+            ? "The coding agent that does the work. Add a key for at least one."
+            : "The coding agent that does the work. Add an Anthropic key (Codex coming soon)"
+        }
         isSetUp={setup.harnessComplete}
         instructions={""}
       >
@@ -44,42 +52,52 @@ const RouteComponent: FC = () => {
             toInput={({ id, name, value }) => ({ kind: "harness", harnessProvider: "anthropic", id, name, value })}
           />
         </ProviderGroup>
-        <ProviderGroup title="Codex" isSetUp={setup.codexKeys.length > 0}>
-          <SetupValuesList
-            rows={setup.codexKeys}
-            fields={[{ name: "value", label: "Codex API key" }]}
-            toInput={({ id, name, value }) => ({ kind: "harness", harnessProvider: "codex", id, name, value })}
-          />
-        </ProviderGroup>
+        {showCodex && (
+          <ProviderGroup title="Codex" isSetUp={setup.codexKeys.length > 0}>
+            <SetupValuesList
+              rows={setup.codexKeys}
+              fields={[{ name: "value", label: "Codex API key" }]}
+              toInput={({ id, name, value }) => ({ kind: "harness", harnessProvider: "codex", id, name, value })}
+            />
+          </ProviderGroup>
+        )}
       </SetupSection>
 
       <SetupSection
         title="Sandbox"
-        description="Where agents run. Set up either Vercel or Railway; you don't need both."
+        description={
+          showVercel
+            ? "Where agents run. Set up either Vercel or Railway"
+            : "Where agents run. Set up Railway (Vercel coming soon)"
+        }
         isSetUp={setup.sandboxComplete}
         instructions={""}
       >
-        <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0}>
-          <SetupValuesList
-            rows={setup.vercel}
-            fields={[
-              { name: "vercelToken", label: "Vercel token" },
-              { name: "vercelTeamId", label: "Vercel team ID", secret: false },
-              { name: "vercelProjectId", label: "Vercel project ID", secret: false },
-            ]}
-            toInput={({ id, name, vercelToken, vercelTeamId, vercelProjectId }) => ({
-              kind: "vercel",
-              id,
-              name,
-              vercelToken,
-              vercelTeamId,
-              vercelProjectId,
-            })}
-          />
-        </ProviderGroup>
-        <div className="flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-          OR
-        </div>
+        {showVercel && (
+          <>
+            <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0}>
+              <SetupValuesList
+                rows={setup.vercel}
+                fields={[
+                  { name: "vercelToken", label: "Vercel token" },
+                  { name: "vercelTeamId", label: "Vercel team ID", secret: false },
+                  { name: "vercelProjectId", label: "Vercel project ID", secret: false },
+                ]}
+                toInput={({ id, name, vercelToken, vercelTeamId, vercelProjectId }) => ({
+                  kind: "vercel",
+                  id,
+                  name,
+                  vercelToken,
+                  vercelTeamId,
+                  vercelProjectId,
+                })}
+              />
+            </ProviderGroup>
+            <div className="flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              OR
+            </div>
+          </>
+        )}
         <ProviderGroup title="Railway" isSetUp={setup.railway.length > 0}>
           <SetupValuesList
             rows={setup.railway}
