@@ -17,11 +17,15 @@ import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
 
 export const Route = createFileRoute("/app/sandbox/new")({
   loader: ({ context }) => {
+    console.log("A");
     const { queryClient } = context;
+    console.log("B");
 
     // Prefetch without blocking navigation; useSuspenseQuery surfaces any error
     queryClient.query(getSetupValuesQueryOptions()).catch(() => {});
+    console.log("C");
     queryClient.query(getGithubRepositoriesQueryOptions()).catch(() => {});
+    console.log("D");
   },
   component: RouteComponent,
 });
