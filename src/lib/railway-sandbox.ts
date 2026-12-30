@@ -7,19 +7,20 @@ export const sandboxRailway = (
   railwayToken: string,
   railwayEnvironmentId: string,
   repoUrl: string,
-) =>
-  defineSandbox({
+) => {
+  return defineSandbox({
     id: "repo-agent",
     // Workers throws "Illegal invocation" when fetch is called as a method of another object (the railway SDK does config.fetch(...))
     provider: railwaySandbox({
       fetch: (...args) => fetch(...args),
       token: railwayToken,
+      // Tokens made in a project's settings are project tokens; the SDK assumes an account token unless told
+      authType: "project-token",
       environmentId: railwayEnvironmentId,
     }),
     workspace: defineWorkspace({
       source: githubRepo({
         repo: repoUrl,
-        // Needed to clone private repos
         auth: { token: ghToken },
       }),
       setup: ["npm install"],
@@ -32,3 +33,4 @@ export const sandboxRailway = (
     }),
     lifecycle: { reuse: "thread" },
   });
+};

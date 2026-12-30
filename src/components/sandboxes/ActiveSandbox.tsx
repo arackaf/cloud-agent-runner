@@ -12,7 +12,7 @@ type ActiveSandboxProps = {
 export const ActiveSandbox: FC<ActiveSandboxProps> = ({ threadId }) => {
   const [prompt, setPrompt] = useState("");
 
-  const { messages, sendMessage, isLoading, error } = useChat({
+  const { messages, sendMessage, isLoading, error, isHydrating } = useChat({
     connection: fetchServerSentEvents("/api/railway-sandbox"),
     threadId,
     persistence: true,
@@ -29,7 +29,9 @@ export const ActiveSandbox: FC<ActiveSandboxProps> = ({ threadId }) => {
     void sendMessage(text);
   };
 
-  return (
+  return isHydrating ? (
+    <LoaderCircle className="mx-auto size-8 animate-spin" aria-label="Loading" />
+  ) : (
     <div className="flex flex-col gap-4 text-sm">
       {messages.map(({ id, role, parts }) => {
         // Tool calls and thinking aren't shown, so skip messages that have nothing else
