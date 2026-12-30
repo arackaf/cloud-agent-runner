@@ -45,6 +45,15 @@ type SetupValuesFormProps = {
 
 const nameField: SetupField = { name: "name", label: "Name", secret: false, optional: true };
 
+/** e.g. "Created on 12/29/26 18:15", in the browser's time zone */
+const getDefaultName = () => {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const date = [now.getMonth() + 1, now.getDate(), now.getFullYear() % 100].map(pad).join("/");
+
+  return `Created on ${date} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+};
+
 /** Saves its fields as one unit, so all are required unless marked optional. Only a saved name is shown. */
 export const SetupValuesForm: FC<SetupValuesFormProps> = ({ row, fields, toInput, onSaved }) => {
   const id = useId();
@@ -67,7 +76,7 @@ export const SetupValuesForm: FC<SetupValuesFormProps> = ({ row, fields, toInput
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSave && !isPending) {
-      mutate(toInput({ ...values, id: row?.id ?? null }));
+      mutate(toInput({ ...values, id: row?.id ?? null, name: values.name.trim() || getDefaultName() }));
     }
   };
 
