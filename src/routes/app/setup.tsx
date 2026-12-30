@@ -3,12 +3,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
+import { InstructionsDialog } from "#/components/setup/InstructionsDialog";
 import { SetupSection } from "#/components/setup/SetupSection";
 import { SetupValuesForm } from "#/components/setup/SetupValuesForm";
 import { SetupValuesList } from "#/components/setup/SetupValuesList";
 import { useSetupValues } from "#/lib/use-setup-values";
 import { getSetupValuesQueryOptions } from "#/server-functions/setup-values";
-import { GitHubInstructions } from "#/lib/SetupInstructions";
+import { AnthropicInstructions, GitHubInstructions, RailwayInstructions } from "#/lib/SetupInstructions";
 
 // Hidden for now. Flip to true to bring them back.
 const showCodex: boolean = false;
@@ -43,9 +44,8 @@ const RouteComponent: FC = () => {
             : "The coding agent that does the work. Add an Anthropic key (Codex coming soon)"
         }
         isSetUp={setup.harnessComplete}
-        instructions={""}
       >
-        <ProviderGroup title="Anthropic" isSetUp={setup.anthropicKeys.length > 0}>
+        <ProviderGroup title="Anthropic" isSetUp={setup.anthropicKeys.length > 0} instructions={AnthropicInstructions}>
           <SetupValuesList
             rows={setup.anthropicKeys}
             fields={[{ name: "value", label: "Anthropic API key" }]}
@@ -53,7 +53,7 @@ const RouteComponent: FC = () => {
           />
         </ProviderGroup>
         {showCodex && (
-          <ProviderGroup title="Codex" isSetUp={setup.codexKeys.length > 0}>
+          <ProviderGroup title="Codex" isSetUp={setup.codexKeys.length > 0} instructions={AnthropicInstructions}>
             <SetupValuesList
               rows={setup.codexKeys}
               fields={[{ name: "value", label: "Codex API key" }]}
@@ -71,11 +71,10 @@ const RouteComponent: FC = () => {
             : "Where agents run. Set up Railway (Vercel coming soon)"
         }
         isSetUp={setup.sandboxComplete}
-        instructions={""}
       >
         {showVercel && (
           <>
-            <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0}>
+            <ProviderGroup title="Vercel" isSetUp={setup.vercel.length > 0} instructions={AnthropicInstructions}>
               <SetupValuesList
                 rows={setup.vercel}
                 fields={[
@@ -98,12 +97,12 @@ const RouteComponent: FC = () => {
             </div>
           </>
         )}
-        <ProviderGroup title="Railway" isSetUp={setup.railway.length > 0}>
+        <ProviderGroup title="Railway" isSetUp={setup.railway.length > 0} instructions={RailwayInstructions}>
           <SetupValuesList
             rows={setup.railway}
             fields={[
-              { name: "railwayToken", label: "Railway token" },
               { name: "railwayEnvironmentId", label: "Railway environment ID", secret: false },
+              { name: "railwayToken", label: "Railway token", secret: true },
             ]}
             toInput={({ id, name, railwayToken, railwayEnvironmentId }) => ({
               kind: "railway",
@@ -122,17 +121,22 @@ const RouteComponent: FC = () => {
 type ProviderGroupProps = {
   title: string;
   isSetUp: boolean;
+  /** Shown in a dialog behind an info icon. No icon if omitted. */
+  instructions?: ReactNode;
   children: ReactNode;
 };
 
 // No red x here: a provider that isn't set up is fine as long as another one is
-const ProviderGroup: FC<ProviderGroupProps> = ({ title, isSetUp, children }) => {
+const ProviderGroup: FC<ProviderGroupProps> = ({ title, isSetUp, instructions, children }) => {
   return (
     <section className="flex flex-col gap-3 rounded-lg border p-4">
-      <h2 className="flex items-center gap-2 font-medium text-foreground">
-        {title}
-        {isSetUp && <Check className="size-4 text-green-500" role="img" aria-label="Set up" />}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-medium text-foreground">
+          {title}
+          {isSetUp && <Check className="size-4 text-green-500" role="img" aria-label="Set up" />}
+        </h2>
+        {instructions && <InstructionsDialog title={title} content={instructions} />}
+      </div>
       {children}
     </section>
   );

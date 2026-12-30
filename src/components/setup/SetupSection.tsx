@@ -1,23 +1,17 @@
 import type { FC, ReactNode } from "react";
-import { Check, ChevronDown, Info, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 
+import { InstructionsDialog } from "#/components/setup/InstructionsDialog";
 import { Button } from "#/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#/components/ui/collapsible";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "#/components/ui/dialog";
 
 type SetupSectionProps = {
   title: string;
   description: string;
   isSetUp: boolean;
   children: ReactNode;
-  instructions: ReactNode;
+  /** Shown in a dialog behind an info icon. No icon if omitted. */
+  instructions?: ReactNode;
 };
 
 export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetUp, instructions, children }) => {
@@ -41,37 +35,11 @@ export const SetupSection: FC<SetupSectionProps> = ({ title, description, isSetU
         <div className="flex flex-col gap-4 px-1 pt-4 pb-1">
           <div className="flex items-center justify-between gap-2">
             <p>{description}</p>
-            <InstructionsDialog title={title} content={instructions} />
+            {instructions && <InstructionsDialog title={title} content={instructions} />}
           </div>
           {children}
         </div>
       </CollapsibleContent>
     </Collapsible>
-  );
-};
-
-const InstructionsDialog: FC<{ title: string; content: ReactNode }> = ({ title, content }) => {
-  return (
-    <Dialog>
-      <DialogTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="no-shift cursor-pointer"
-            aria-label={`${title} instructions`}
-          />
-        }
-      >
-        <Info />
-      </DialogTrigger>
-      <DialogContent className="max-h-[80vh] overflow-y-auto max-w-[min(700px,95vw)] sm:max-w-[min(700px,95vw)]">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {/* TODO: real instructions */}
-          <DialogDescription>{content}</DialogDescription>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
   );
 };
