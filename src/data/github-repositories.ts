@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { githubRepositories } from "../drizzle/schema";
 import type { DB } from "./db";
@@ -17,4 +17,9 @@ export async function getGithubRepositories(db: DB, userId: string) {
     .from(githubRepositories)
     .where(eq(githubRepositories.userId, userId))
     .orderBy(githubRepositories.owner, githubRepositories.name);
+}
+
+/** Unlinks one of the user's GitHub repos. Its cloudflare_bindings rows are deleted along with it. */
+export async function deleteGithubRepository(db: DB, userId: string, id: number) {
+  await db.delete(githubRepositories).where(and(eq(githubRepositories.id, id), eq(githubRepositories.userId, userId)));
 }

@@ -16,6 +16,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AppSandboxThreadIdRouteImport } from './routes/app/sandbox/$threadId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppSandboxThreadIdRoute = AppSandboxThreadIdRouteImport.update({
+  id: '/sandbox/$threadId',
+  path: '/sandbox/$threadId',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/app/setup': typeof AppSetupRoute
   '/app': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/app/setup': typeof AppSetupRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,9 +99,16 @@ export interface FileRouteTypes {
     | '/app/setup'
     | '/app/'
     | '/api/auth/$'
+    | '/app/sandbox/$threadId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/ui-test' | '/app/dashboard' | '/app/setup' | '/app' | '/api/auth/$'
+    | '/'
+    | '/ui-test'
+    | '/app/dashboard'
+    | '/app/setup'
+    | '/app'
+    | '/api/auth/$'
+    | '/app/sandbox/$threadId'
   id:
     | '__root__'
     | '/'
@@ -102,6 +118,7 @@ export interface FileRouteTypes {
     | '/app/setup'
     | '/app/'
     | '/api/auth/$'
+    | '/app/sandbox/$threadId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -162,6 +179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/sandbox/$threadId': {
+      id: '/app/sandbox/$threadId'
+      path: '/sandbox/$threadId'
+      fullPath: '/app/sandbox/$threadId'
+      preLoaderRoute: typeof AppSandboxThreadIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -169,12 +193,14 @@ interface AppRouteRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppSetupRoute: typeof AppSetupRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppSandboxThreadIdRoute: typeof AppSandboxThreadIdRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppSetupRoute: AppSetupRoute,
   AppIndexRoute: AppIndexRoute,
+  AppSandboxThreadIdRoute: AppSandboxThreadIdRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
