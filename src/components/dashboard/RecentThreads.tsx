@@ -14,7 +14,7 @@ export const RecentThreads: FC = () => {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">Recent threads</h2>
+      <h2 className="text-lg font-medium">Recent sandboxes</h2>
       {recent.length === 0 ? (
         <p className="text-sm text-muted-foreground">No threads yet.</p>
       ) : (
