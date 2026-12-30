@@ -19,6 +19,7 @@ import { Route as AppSandboxesRouteImport } from './routes/app/sandboxes'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppSandboxThreadIdRouteImport } from './routes/app/sandbox/$threadId'
+import { Route as AppSandboxNewRouteImport } from './routes/app/sandbox/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const AppSandboxThreadIdRoute = AppSandboxThreadIdRouteImport.update({
   path: '/sandbox/$threadId',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppSandboxNewRoute = AppSandboxNewRouteImport.update({
+  id: '/sandbox/new',
+  path: '/sandbox/new',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
+  '/app/sandbox/new': typeof AppSandboxNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
+  '/app/sandbox/new': typeof AppSandboxNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/sandbox/$threadId': typeof AppSandboxThreadIdRoute
+  '/app/sandbox/new': typeof AppSandboxNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/api/auth/$'
     | '/app/sandbox/$threadId'
+    | '/app/sandbox/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/auth/$'
     | '/app/sandbox/$threadId'
+    | '/app/sandbox/new'
   id:
     | '__root__'
     | '/'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/api/auth/$'
     | '/app/sandbox/$threadId'
+    | '/app/sandbox/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,6 +236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSandboxThreadIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/sandbox/new': {
+      id: '/app/sandbox/new'
+      path: '/sandbox/new'
+      fullPath: '/app/sandbox/new'
+      preLoaderRoute: typeof AppSandboxNewRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -234,6 +253,7 @@ interface AppRouteRouteChildren {
   AppSetupRoute: typeof AppSetupRoute
   AppIndexRoute: typeof AppIndexRoute
   AppSandboxThreadIdRoute: typeof AppSandboxThreadIdRoute
+  AppSandboxNewRoute: typeof AppSandboxNewRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -243,6 +263,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSetupRoute: AppSetupRoute,
   AppIndexRoute: AppIndexRoute,
   AppSandboxThreadIdRoute: AppSandboxThreadIdRoute,
+  AppSandboxNewRoute: AppSandboxNewRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
