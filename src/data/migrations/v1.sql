@@ -84,3 +84,9 @@ CREATE TABLE user_thread_info (
   CONSTRAINT user_thread_info_user_id_fkey
     FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
 );
+
+CREATE TABLE chat_activities (
+  thread_id text PRIMARY KEY,
+  activities_json jsonb NOT NULL,
+  updated_at bigint NOT NULL
+);
