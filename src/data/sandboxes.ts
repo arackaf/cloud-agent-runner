@@ -56,6 +56,18 @@ export async function userOwnsThread(db: DB, userId: string, threadId: string) {
   return row !== undefined;
 }
 
+/** Whether the user's thread has been saved to chat_threads yet. Also false if the thread isn't theirs. */
+export async function isThreadReady(db: DB, userId: string, threadId: string) {
+  const [row] = await db
+    .select({ threadId: chatThreads.threadId })
+    .from(chatThreads)
+    .innerJoin(userThreadInfo, eq(userThreadInfo.threadId, chatThreads.threadId))
+    .where(and(eq(chatThreads.threadId, threadId), eq(userThreadInfo.userId, userId)))
+    .limit(1);
+
+  return row !== undefined;
+}
+
 /** Ids of the saved rows to run a new thread with. */
 export type CreateThreadInput = {
   railwaySetupId: number;

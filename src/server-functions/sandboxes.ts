@@ -4,6 +4,7 @@ import {
   createThread,
   getRecentSandboxes,
   getSandboxes,
+  isThreadReady,
   type CreateThreadInput,
   type SandboxesInput,
 } from "../data/sandboxes";
@@ -58,4 +59,24 @@ export const createThreadServerFn = createServerFn({ method: "POST" })
     return createThread(context.db, userId, data);
   });
 
-export { getRecentSandboxesQueryOptions, getSandboxesQueryOptions } from "./sandboxes-query-options";
+function parseThreadId(threadId: string): string {
+  if (typeof threadId !== "string" || !threadId) {
+    throw new Error("Invalid thread id");
+  }
+  return threadId;
+}
+
+export const isThreadReadyServerFn = createServerFn({ method: "GET" })
+  .validator(parseThreadId)
+  .handler(async ({ context, data: threadId }) => {
+    const userId = requireUserId(context);
+    const isReady = await isThreadReady(context.db, userId, threadId);
+
+    return { isReady };
+  });
+
+export {
+  getRecentSandboxesQueryOptions,
+  getSandboxesQueryOptions,
+  isThreadReadyQueryOptions,
+} from "./sandboxes-query-options";

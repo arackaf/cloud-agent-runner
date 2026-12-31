@@ -9,7 +9,7 @@ import { withSandbox } from "@tanstack/ai-sandbox";
 import { getDb } from "#/data/db";
 import { sandboxRailway } from "#/lib/railway-sandbox";
 import { createChatPersistence } from "#/data/chat-persistence";
-import { getRailwayThreadConfig, userOwnsThread } from "#/data/sandboxes";
+import { getRailwayThreadConfig, isThreadReady, userOwnsThread } from "#/data/sandboxes";
 
 const sandboxes = {
   "/railway-request": sandboxRailway,
@@ -55,6 +55,13 @@ export class SandboxAgentRunner extends DurableObject<Env> {
       // Also covers threads that belong to someone else
       if (!config) {
         return new Response("Thread not found", { status: 403 });
+      }
+
+      if (!(await isThreadReady(db, userId, threadId))) {
+        this.ctx.storage.kv.put(`thread-status-${threadId}`, {
+          loading: true,
+          expires: +new Date() + 1000 * 60 * 5, // 5 minutes
+        });
       }
 
       const { sandboxCredentials, harnessApiKey, githubToken, githubRepositories } = config;
